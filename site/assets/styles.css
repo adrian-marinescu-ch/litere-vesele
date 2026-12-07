@@ -65,3 +65,32 @@ body{background:radial-gradient(ellipse at top,#fff2ce,transparent 50%),var(--bg
 .game-nav{display:flex;justify-content:center;gap:12px;margin:18px 0}.game-nav button{background:white;border:2px solid #e2d7f8;border-radius:16px;padding:10px 18px;font-size:25px;min-height:48px}.game-nav button[aria-pressed=true]{background:#e5d8ff;border-color:#9271e8}.game-nav button span{display:block;font-size:11px;font-weight:800;color:var(--ink)}
 @media(max-width:800px){.page-shell{max-width:620px;padding:0 12px 88px}.topbar{height:64px}.brand-text small,.header-tag,.section-kicker,.session-pill{display:none}.stat-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin:6px 0 14px}.stat-card{min-height:48px;padding:7px 4px;gap:4px;justify-content:center;border-radius:14px}.stat-icon{width:24px;height:29px;font-size:19px;background:none}.stat-card strong{font-size:16px;letter-spacing:-.6px}.stat-card strong small{font-size:9px}.stat-label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.section-heading{display:none}.quiz-panel{padding:16px 14px;min-height:0}.question-heading{font-size:23px}.option-list{gap:9px}.option{min-height:58px;padding:12px}.option span{font-size:16px}.primary-button{width:100%}.sidebar{display:block}.side-description,.journey-footer,.small-tip,footer{display:none}.side-card{padding:14px;margin-bottom:12px}.badges-grid{grid-template-columns:repeat(5,minmax(0,1fr))}.badge-card{min-height:62px}.assist-description{display:none}.tile-grid{padding:10px}.letter-tile{min-width:46px;height:50px}.game-nav{position:fixed;bottom:0;left:0;right:0;margin:0;padding:8px 10px max(8px,env(safe-area-inset-bottom));background:#fff;z-index:20;box-shadow:0 -4px 20px #493b8020;gap:8px}.game-nav button{flex:1;max-width:140px;padding:5px;font-size:23px;border:0}}
 @media(prefers-reduced-motion:reduce){.game-burst{display:none}*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* Native-style mobile viewport: navigation participates in layout, never overlays answers. */
+@media(min-width:801px){.game-nav{display:none!important}}
+@media(max-width:800px){
+ html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
+ .page-shell{height:100vh;height:100dvh;height:var(--game-viewport,100dvh);max-width:620px;display:flex;flex-direction:column;overflow:hidden;padding:env(safe-area-inset-top) max(10px,env(safe-area-inset-right)) 0 max(10px,env(safe-area-inset-left))}
+ .topbar{height:auto;min-height:48px;flex:none;padding:5px 0}
+ #main{display:flex;flex-direction:column;flex:1;min-height:0}
+ .stat-grid{flex:none;margin:4px 0 8px}
+ .content-grid{display:flex;flex:1;min-height:0;overflow:hidden;padding-bottom:5px}
+ .quiz-wrap,.sidebar{flex:1;min-width:0;min-height:0}
+ .quiz-wrap{display:flex;flex-direction:column}
+ .quiz-panel{flex:1;min-height:0;display:flex;flex-direction:column;overflow:hidden;padding:12px;border-bottom-width:3px;box-shadow:none}
+ .quiz-top,.progress-track,.quiz-actions{flex:none}
+ .progress-track{margin:8px 0 10px;height:12px}
+ .game-question-body{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
+ .game-mascot{font-size:clamp(25px,5dvh,42px);margin:0 0 4px}
+ .question-heading{font-size:clamp(17px,2.7dvh,22px);margin-bottom:4px}
+ .question-meta{margin-bottom:5px}.question-help{margin-bottom:8px}
+ .question-clue{margin:0 0 8px;padding:6px 9px}
+ .option-list{margin:8px 0;gap:6px}.option{min-height:44px;padding:8px 10px;border-bottom-width:3px}.option span{font-size:16px}
+ .quiz-actions{margin-top:8px;padding:0;position:static}.primary-button{min-height:48px;padding:9px 16px}
+ .game-nav{position:static;flex:none;display:flex;gap:6px;margin:0 -10px;padding:5px max(10px,env(safe-area-inset-right)) calc(5px + env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));box-shadow:none;border-top:1px solid var(--line)}
+ .game-nav button{min-height:48px;padding:3px;line-height:1.2}.game-nav button span{line-height:1.2}
+ .sidebar{overflow-y:auto;overscroll-behavior:contain}.summary{overflow-y:auto;min-height:0;padding:12px 4px}.summary-stats{margin:12px 0}
+ .feedback{margin:8px 0 0;padding:10px}.feedback p{margin:5px 0 0}.feedback .listen-button{min-height:44px}
+ .spelling-input{min-height:48px;padding:8px 12px;font-size:20px}.assist-row{margin:8px 0}.tile-grid{margin:6px 0;padding:8px;gap:6px}.letter-tile{height:44px;min-width:44px}.assist-warning{margin:4px 0}
+}
+@media(max-width:800px) and (max-height:650px){.game-mascot{display:none}.stat-card{min-height:40px}.topbar{min-height:44px}.brand-mark{height:35px;width:35px}.question-heading{font-size:17px}}
