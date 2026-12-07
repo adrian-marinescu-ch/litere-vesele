@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="ro">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#f8f6ff" />
+  <meta name="description" content="Învață limba română prin joc: ortografie, cratimă și gramatică, cu nivel adaptiv și exerciții distractive." />
+  <meta name="color-scheme" content="light" />
+  <title>Litere Vesele — Învață prin joacă</title>
+  <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="./assets/styles.css" />
+  <script defer type="module" src="./assets/js/main.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main" id="skipLink">Sari la exercițiu</a>
+  <div class="page-shell">
+    <header class="topbar" aria-label="Navigare principală" id="topBar">
+      <a class="brand" href="./" aria-label="Litere Vesele, acasă" id="brandLink">
+        <span class="brand-mark" aria-hidden="true">a<span>ă</span></span>
+        <span class="brand-text"><strong>Litere<span>Vesele</span></strong><small id="brandSubtitle">Învățăm prin joacă</small></span>
+      </a>
+      <div class="header-actions">
+        <label class="language-picker"><span id="languageLabel">Limbă</span>
+          <select id="languageSelect" aria-label="Alege limba exercițiilor"><option value="ro">🇷🇴 Română</option><option value="en">🇬🇧 English</option></select>
+        </label>
+        <span class="header-tag" id="safeTag">✦ Fără reclame</span>
+      </div>
+    </header>
+
+    <main id="main">
+      <section class="hero" aria-labelledby="heroTitle">
+        <div class="hero-copy">
+          <span class="eyebrow" id="heroEyebrow"><span class="eyebrow-star">✦</span> Un joc pentru minți curioase</span>
+          <h1 id="heroTitle">Fiecare cuvânt<br /><em>e o aventură!</em></h1>
+          <p id="heroDescription">Exersează ortografia și gramatica. Câștigă steluțe, descoperă niveluri noi și învață în ritmul tău.</p>
+          <div class="hero-pills"><span id="heroPill1">✓ În ritmul tău</span><span id="heroPill2">✧ Fără cronometru</span></div>
+        </div>
+        <div class="hero-art" aria-hidden="true">
+          <div class="orbit orbit-a"></div><div class="orbit orbit-b"></div>
+          <span class="float-glyph glyph-a">Ă</span><span class="float-glyph glyph-b">Ș</span><span class="float-glyph glyph-c">Ț</span>
+          <div class="book"><div class="book-pages"><div class="page page-left"><span class="book-lines"></span><span class="page-star">✦</span></div><div class="page page-right"><span class="smile-eyes"><i></i><i></i></span><span class="smile-mouth"></span></div></div><div class="book-spine"></div></div>
+          <span class="art-sparkle sparkle-a">✳</span><span class="art-sparkle sparkle-b">✦</span>
+        </div>
+      </section>
+
+      <section class="stat-grid" aria-label="Progresul tău" id="statGrid">
+        <div class="stat-card"><span class="stat-icon stat-xp" aria-hidden="true">✦</span><div><span class="stat-label" id="xpLabel">Steluțele tale</span><strong id="xpValue">0 <small>XP</small></strong></div></div>
+        <div class="stat-card"><span class="stat-icon stat-level" aria-hidden="true">◈</span><div><span class="stat-label" id="levelLabel">Nivel curent</span><strong id="levelValue">1 <small>/ 5</small></strong></div></div>
+        <div class="stat-card"><span class="stat-icon stat-streak" aria-hidden="true">⚡</span><div><span class="stat-label" id="streakLabel">Răspunsuri la rând</span><strong id="streakValue">0</strong></div></div>
+        <div class="stat-card"><span class="stat-icon stat-accuracy" aria-hidden="true">♥</span><div><span class="stat-label" id="accuracyLabel">Răspunsuri corecte</span><strong id="accuracyValue">0%</strong></div></div>
+      </section>
+
+      <div class="content-grid">
+        <section class="quiz-wrap" aria-labelledby="quizSectionTitle">
+          <div class="section-heading"><div><span class="section-kicker" id="quizKicker">MISIUNEA TA</span><h2 id="quizSectionTitle">Hai să exersăm!</h2></div><span class="session-pill" id="sessionLabel">Rundă de 10 întrebări</span></div>
+          <div class="quiz-panel" id="quizPanel" aria-live="off"><div class="loading"><span class="loading-spinner" aria-hidden="true"></span><span>Se pregătesc întrebările...</span></div></div>
+        </section>
+        <aside class="sidebar" aria-label="Informații despre progres" id="sidebar">
+          <section class="side-card journey-card" aria-labelledby="journeyTitle">
+            <div class="side-card-heading"><span class="side-icon">🎯</span><h3 id="journeyTitle">Drumul tău</h3></div>
+            <p class="side-description" id="journeyDescription">Fiecare răspuns te ajută să crești. Dificultatea se adaptează automat.</p>
+            <div id="levelTrack" class="level-track" aria-label="Niveluri"></div>
+            <div class="journey-footer" id="journeyFooter">Mai departe, pas cu pas! 🚀</div>
+          </section>
+          <section class="side-card badges-card" aria-labelledby="badgesTitle">
+            <div class="side-card-heading"><span class="side-icon">🏅</span><h3 id="badgesTitle">Insignele tale</h3></div>
+            <p class="side-description" id="badgesDescription">Descoperă insigne pe măsură ce exersezi.</p>
+            <div id="badges" class="badges-grid"></div>
+          </section>
+          <section class="side-card small-tip" aria-labelledby="tipTitle"><span class="tip-emoji" aria-hidden="true">💡</span><div><h3 id="tipTitle">Știai că?</h3><p id="tipDescription">Poți folosi literele amestecate ca să compui un cuvânt, fără să tastezi.</p></div></section>
+          <div class="privacy-row"><span id="privacyNote">🔒 Progres salvat doar pe acest dispozitiv.</span><button type="button" class="text-button" id="resetButton">Resetează</button></div>
+        </aside>
+      </div>
+    </main>
+    <footer><span id="footerMessage">Făcut cu grijă pentru cei care învață. <span aria-hidden="true">♥</span></span><span id="footerNoTracking">Fără cont • Fără publicitate • Fără urmărire</span></footer>
+  </div>
+  <div id="screenReaderStatus" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+</body>
+</html>

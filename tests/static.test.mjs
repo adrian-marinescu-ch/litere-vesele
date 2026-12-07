@@ -1,0 +1,45 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync, existsSync } from 'node:fs';
+import { join } from 'node:path';
+
+const root = new URL('../site/', import.meta.url);
+const json = (file) => JSON.parse(readFileSync(new URL(file, root), 'utf8'));
+const ro = json('i18n/ro.json');
+const en = json('i18n/en.json');
+const content = (lang) => json(`content/${lang}.json`);
+function keys(obj, prefix = '') {
+  return Object.entries(obj).flatMap(([k,v]) => typeof v === 'string' ? [prefix+k] : keys(v,prefix+k+'.'));
+}
+
+test('Romanian and English interface packs have identical translation key coverage', () => {
+  assert.deepEqual(keys(ro).sort(), keys(en).sort());
+});
+
+test('all question categories are translated in both languages', () => {
+  for(const lang of ['ro','en']) {
+    for(const q of content(lang).questions) assert.equal(typeof json(`i18n/${lang}.json`).categories[q.category],'string', `${lang} ${q.id}`);
+  }
+});
+
+test('question and UI locale metadata agrees and has expected version', () => {
+  for(const lang of ['ro','en']) {
+    const pack=content(lang);
+    assert.equal(pack.locale,lang);
+    assert.equal(pack.schemaVersion,1);
+  }
+});
+
+test('static HTML declares all IDs used for initial controls', () => {
+  const html=readFileSync(new URL('index.html',root),'utf8');
+  for(const id of ['quizPanel','languageSelect','xpValue','levelValue','badges','levelTrack','resetButton','screenReaderStatus']) {
+    assert.ok(html.includes(`id="${id}"`),`missing ${id}`);
+  }
+});
+
+test('browser assets contain no mandatory third party runtime scripts', () => {
+  const html=readFileSync(new URL('index.html',root),'utf8');
+  assert.ok(html.includes('type="module" src="./assets/js/main.js"'));
+  assert.ok(html.includes('href="./assets/styles.css"'));
+  assert.ok(!html.includes('https://'), 'No external asset references');
+});

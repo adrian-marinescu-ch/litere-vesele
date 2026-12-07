@@ -1,0 +1,288 @@
+import { ROUND_LENGTH, applyResult, awardRoundBadge, correctAnswerText, freshProgress, getPoints, isCorrect, selectQuestion, shuffledTiles, validatePack } from './engine.js';
+import { loadLanguage, translate } from './i18n.js';
+import { loadProgress, loadSettings, resetProgress, saveProgress, saveSettings } from './storage.js';
+
+const $ = (id) => document.getElementById(id);
+const BADGES = [
+  { id: 'first', glyph: '🌱' },
+  { id: 'five', glyph: '⚡' },
+  { id: 'explorer', glyph: '🧭' },
+  { id: 'master', glyph: '👑' },
+  { id: 'perfect', glyph: '🏆' },
+];
+const settings = loadSettings();
+const queryLanguage = new URLSearchParams(window.location.search).get('lang');
+const state = {
+  language: ['ro', 'en'].includes(queryLanguage) ? queryLanguage : (settings.language === 'en' ? 'en' : 'ro'),
+  tileMode: Boolean(settings.tileMode),
+  ui: null, pack: null, progress: freshProgress(), session: null,
+  question: null, answer: null, locked: false, tiles: [], tileOrder: [],
+};
+
+function shuffledOptions(options = []) {
+  const items = [...options];
+  for (let i = items.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [items[i], items[j]] = [items[j], items[i]];
+  }
+  return items;
+}
+function esc(value) {
+  return String(value).replace(/[&<>"']/g, (char) => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[char]));
+}
+function tr(key, params) { return translate(state.ui, key, params); }
+function setText(id, value) { const el = $(id); if (el) el.textContent = value; }
+function announce(text) { setText('screenReaderStatus', text); }
+function canSpeak() { return typeof window.speechSynthesis !== 'undefined' && typeof window.SpeechSynthesisUtterance === 'function'; }
+function stopSpeaking() { if (canSpeak()) window.speechSynthesis.cancel(); }
+function speak(text) {
+  if (!canSpeak()) return;
+  stopSpeaking();
+  const utterance = new window.SpeechSynthesisUtterance(text.replace(/_{3,}/g, state.language === 'ro' ? 'spațiu liber' : 'blank'));
+  utterance.lang = state.language === 'ro' ? 'ro-RO' : 'en-US';
+  utterance.rate = 0.9;
+  window.speechSynthesis.speak(utterance);
+}
+
+
+function renderStaticCopy() {
+  document.documentElement.lang = state.language;
+  document.title = tr('siteTitle');
+  for (const id of [
+    'brandSubtitle','languageLabel','safeTag','heroEyebrow','heroDescription','heroPill1','heroPill2',
+    'xpLabel','levelLabel','streakLabel','accuracyLabel','quizKicker','quizSectionTitle',
+    'journeyTitle','journeyDescription','journeyFooter','badgesTitle','badgesDescription',
+    'tipTitle','tipDescription','privacyNote','resetButton','footerMessage','footerNoTracking',
+  ]) setText(id, tr(id));
+  $('heroTitle').innerHTML = `${esc(tr('heroLine1'))}<br><em>${esc(tr('heroLine2'))}</em>`;
+  setText('skipLink', tr('skipLink'));
+  for (const [id, key] of [['topBar','navAria'],['brandLink','homeAria'],['statGrid','statsAria'],['sidebar','sidebarAria'],['levelTrack','levelTrackAria']]) $(id).setAttribute('aria-label', tr(key));
+  $('languageSelect').value = state.language;
+  $('languageSelect').setAttribute('aria-label', tr('languageLabel'));
+  setText('sessionLabel', tr('sessionLabel', { n: ROUND_LENGTH }));
+}
+
+function renderStats() {
+  const p = state.progress;
+  $('xpValue').innerHTML = `${p.xp.toLocaleString(state.language)} <small>XP</small>`;
+  $('levelValue').innerHTML = `${p.level} <small>/ 5</small>`;
+  setText('streakValue', String(p.streak));
+  setText('accuracyValue', `${p.attempts ? Math.round((p.correct / p.attempts) * 100) : 0}%`);
+  $('levelTrack').innerHTML = Array.from({ length: 5 }, (_, i) => {
+    const level = i + 1;
+    const cls = level === p.level ? 'is-active' : level < p.level ? 'is-done' : '';
+    const label = esc(tr('difficulty', { n: level }));
+    return `<div class="level-step ${cls}" ${level === p.level ? 'aria-current="step"' : ''} title="${label}"><span class="level-dot">${level < p.level ? '✓' : level}</span><span>${esc(tr('difficulty', { n: level }))}</span></div>`;
+  }).join('');
+  $('badges').innerHTML = BADGES.map((badge) => {
+    const hasIt = p.badges.includes(badge.id);
+    const label = esc(tr(`badges.${badge.id}`));
+    return `<div class="badge-card ${hasIt ? 'is-unlocked' : ''}" title="${label}" aria-label="${label}${hasIt ? ' ✓' : ''}"><span class="badge-glyph" aria-hidden="true">${badge.glyph}</span><span>${label}</span></div>`;
+  }).join('');
+}
+
+function freshSession() {
+  state.session = { count: 0, correct: 0, xp: 0, seen: [], lastId: null };
+  nextQuestion();
+}
+
+function nextQuestion() {
+  stopSpeaking();
+  const q = selectQuestion(state.pack.questions, state.progress.level, state.session.seen, state.session.lastId);
+  if (!q) { showError(new Error('No questions found')); return; }
+  state.question = q;
+  state.answer = q.type === 'multiple' ? [] : '';
+  state.locked = false;
+  state.tiles = shuffledTiles(q.answer ?? '');
+  state.optionOrder = shuffledOptions(q.options);
+  state.tileOrder = [];
+  renderQuestion();
+}
+
+function inputHTML(q) {
+  if (q.type === 'single' || q.type === 'multiple') {
+    const inputType = q.type === 'single' ? 'radio' : 'checkbox';
+    return `<div class="option-list" role="group" aria-label="${esc(tr(q.type + 'Hint'))}">
+      ${state.optionOrder.map((o) => `<label class="option"><input type="${inputType}" name="choice" value="${esc(o.id)}"/><span>${esc(o.text)}</span></label>`).join('')}
+    </div>`;
+  }
+  return `<div class="spelling-area">
+    <label class="spelling-label" for="spellingInput">${esc(tr('inputLabel'))}</label>
+    <input class="spelling-input" id="spellingInput" type="text" inputmode="text" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="${esc(tr('inputPlaceholder'))}" ${state.tileMode ? 'readonly' : ''} maxlength="100" aria-describedby="assistHelp"/>
+    <div class="assist-row"><label class="assist-label"><input id="tileModeCheckbox" type="checkbox" ${state.tileMode ? 'checked' : ''}/>${esc(tr('assistLabel'))}</label><span class="assist-description" id="assistHelp">${esc(tr('assistDescription'))}</span></div>
+    ${state.tileMode ? `<div class="tile-grid" id="tileGrid" role="group" aria-label="${esc(tr('assistLabel'))}">
+      ${state.tiles.map((tile) => `<button type="button" class="letter-tile" data-tile="${tile.index}" aria-label="${esc(tile.letter === '-' ? (state.language === 'ro' ? 'cratimă' : 'hyphen') : tile.letter)}">${esc(tile.letter)}</button>`).join('')}
+      <div class="tile-actions"><button type="button" class="tile-mini" id="undoTile">${esc(tr('undo'))}</button><button type="button" class="tile-mini" id="clearTiles">${esc(tr('clear'))}</button></div>
+    </div>` : ''}
+  </div>`;
+}
+
+function renderQuestion() {
+  const q = state.question;
+  const maxPoints = getPoints(q, state.progress.streak, q.type === 'spelling' && state.tileMode);
+  const percent = (state.session.count / ROUND_LENGTH) * 100;
+  $('quizPanel').innerHTML = `
+    <div class="quiz-top"><span class="question-counter">${esc(tr('questionCount', { current: state.session.count + 1, total: ROUND_LENGTH }))}</span><span class="question-points">${esc(tr('questionPoints', { points: maxPoints }))}</span></div>
+    <div class="progress-track" role="progressbar" aria-label="${esc(tr('sessionLabel', { n: ROUND_LENGTH }))}" aria-valuemin="0" aria-valuemax="${ROUND_LENGTH}" aria-valuenow="${state.session.count}"><div class="progress-fill" style="width:${percent}%"></div></div>
+    <div class="question-meta"><span class="category-tag">${esc(tr(`categories.${q.category}`))}</span><span class="difficulty-tag">${esc(tr('difficulty', { n: q.difficulty }))}</span></div>
+    <div class="question-title-row"><h3 class="question-heading" tabindex="-1" id="questionHeading">${esc(q.prompt)}</h3>${canSpeak() ? `<button type="button" class="listen-button" id="speakQuestion" aria-label="${esc(tr('listenQuestion'))}" title="${esc(tr('listenQuestion'))}">🔊 <span>${esc(tr('listenQuestion'))}</span></button>` : ''}</div>
+    <p class="question-help">${esc(tr(`${q.type}Hint`))}</p>
+    ${q.hint ? `<p class="question-clue"><span aria-hidden="true">💡</span> ${esc(q.hint)}</p>` : ''}
+    ${inputHTML(q)}
+    <div id="feedbackMount" aria-live="polite"></div>
+    <div class="quiz-actions"><button id="checkAnswer" class="primary-button" type="button" disabled>${esc(tr('check'))} <span aria-hidden="true">↗</span></button><button id="nextAnswer" class="primary-button" type="button" hidden>${esc(tr('next'))}</button></div>`;
+
+  $('speakQuestion')?.addEventListener('click', () => speak(q.prompt));
+
+  if (q.type === 'spelling') {
+    $('spellingInput').addEventListener('input', (e) => { state.answer = e.target.value; updateCheckAvailability(); });
+    $('tileModeCheckbox').addEventListener('change', (e) => {
+      state.tileMode = e.target.checked;
+      saveSettings({ tileMode: state.tileMode });
+      state.answer = '';
+      state.tiles = shuffledTiles(q.answer);
+      state.tileOrder = [];
+      renderQuestion();
+    });
+    if (state.tileMode) {
+      $('tileGrid').querySelectorAll('[data-tile]').forEach((button) => {
+        button.addEventListener('click', () => {
+          const tile = state.tiles[Number(button.dataset.tile)];
+          if (tile.used || state.locked) return;
+          tile.used = true;
+          state.tileOrder.push(tile.index);
+          updateTileInput();
+        });
+      });
+      $('undoTile').addEventListener('click', () => {
+        const last = state.tileOrder.pop();
+        if (last !== undefined) state.tiles[last].used = false;
+        updateTileInput();
+      });
+      $('clearTiles').addEventListener('click', () => {
+        state.tileOrder = [];
+        state.tiles.forEach((tile) => { tile.used = false; });
+        updateTileInput();
+      });
+      updateTileInput();
+    }
+  } else {
+    $('quizPanel').querySelectorAll('input[name="choice"]').forEach((input) => {
+      input.addEventListener('change', () => {
+        if (q.type === 'single') state.answer = input.value;
+        else state.answer = [...$('quizPanel').querySelectorAll('input[name="choice"]:checked')].map((item) => item.value);
+        updateCheckAvailability();
+      });
+    });
+  }
+  $('checkAnswer').addEventListener('click', submitAnswer);
+  $('nextAnswer').addEventListener('click', () => {
+    if (state.session.count >= ROUND_LENGTH) showSummary();
+    else nextQuestion();
+    $('questionHeading')?.focus({ preventScroll: true });
+  });
+}
+
+function updateTileInput() {
+  state.answer = state.tileOrder.map((index) => state.tiles[index].letter).join('');
+  $('spellingInput').value = state.answer;
+  $('tileGrid').querySelectorAll('[data-tile]').forEach((button) => {
+    button.disabled = state.tiles[Number(button.dataset.tile)].used;
+  });
+  $('undoTile').disabled = state.tileOrder.length === 0;
+  $('clearTiles').disabled = state.tileOrder.length === 0;
+  updateCheckAvailability();
+}
+
+function updateCheckAvailability() {
+  $('checkAnswer').disabled = state.locked || (Array.isArray(state.answer) ? state.answer.length === 0 : !String(state.answer).trim());
+}
+
+function submitAnswer() {
+  if (state.locked || $('checkAnswer').disabled) return;
+  const q = state.question;
+  const correct = isCorrect(q, state.answer);
+  const assisted = q.type === 'spelling' && state.tileMode;
+  const points = correct ? getPoints(q, state.progress.streak, assisted) : 0;
+  state.progress = applyResult(state.progress, { correct, points });
+  state.session.count += 1;
+  state.session.correct += Number(correct);
+  state.session.xp += points;
+  state.session.seen.push(q.id);
+  state.session.lastId = q.id;
+  state.locked = true;
+  saveProgress(state.language, state.progress);
+  renderStats();
+
+  const answer = correctAnswerText(q);
+  const mainFeedback = correct ? esc(tr('earned', { n: points })) : `<strong>${esc(tr('correctLabel', { answer }))}</strong>`;
+  $('feedbackMount').innerHTML = `<div class="feedback ${correct ? 'success' : 'retry'}">
+    <div class="feedback-title"><span aria-hidden="true">${correct ? '🌟' : '💡'}</span>${esc(tr(correct ? 'correctTitle' : 'wrongTitle'))}</div>
+    <p>${mainFeedback}</p><p><strong>${esc(tr('explanationLabel'))}</strong> ${esc(q.explanation)}</p><p class="read-aloud-tip">${esc(tr('readAloudPrompt'))}</p>
+    ${canSpeak() ? `<button type="button" class="listen-button" id="speakExplanation">🔊 ${esc(tr('listenExplanation'))}</button>` : ''}
+  </div>`;
+  $('speakExplanation')?.addEventListener('click', () => speak(q.explanation));
+  $('quizPanel').querySelectorAll('input').forEach((input) => { input.disabled = true; });
+  $('quizPanel').querySelectorAll('[data-tile], #undoTile, #clearTiles').forEach((b) => { b.disabled = true; });
+  $('checkAnswer').hidden = true;
+  $('nextAnswer').hidden = false;
+  $('nextAnswer').textContent = tr(state.session.count >= ROUND_LENGTH ? 'finish' : 'next');
+  announce(tr(correct ? 'correctTitle' : 'wrongTitle'));
+}
+
+function showSummary() {
+  stopSpeaking();
+  state.progress = awardRoundBadge(state.progress, state.session);
+  saveProgress(state.language, state.progress);
+  renderStats();
+  const s = state.session;
+  const perfectish = s.correct >= 8;
+  $('quizPanel').innerHTML = `
+    <div class="summary"><div class="summary-trophy" aria-hidden="true">${perfectish ? '🏆' : '🌈'}</div>
+    <h3 id="questionHeading" tabindex="-1">${esc(tr('summaryTitle'))}</h3>
+    <p>${esc(tr(perfectish ? 'summaryGreat' : 'summaryKeep'))}</p>
+    <div class="summary-stats"><div class="summary-stat"><strong>${s.correct}/${ROUND_LENGTH}</strong><span>${esc(tr('summaryCorrect'))}</span></div><div class="summary-stat"><strong>+${s.xp}</strong><span>${esc(tr('summaryEarned'))}</span></div><div class="summary-stat"><strong>${state.progress.level}</strong><span>${esc(tr('summaryLevel'))}</span></div></div>
+    <button class="primary-button" id="newRound" type="button">${esc(tr('playAgain'))}</button></div>`;
+  $('newRound').addEventListener('click', () => { freshSession(); $('questionHeading')?.focus({ preventScroll: true }); });
+  $('questionHeading').focus({ preventScroll: true });
+}
+
+function showError(error) {
+  console.error(error);
+  $('quizPanel').innerHTML = `<div class="error-message" role="alert"><p>${esc(state.ui ? tr('error') : 'Nu am putut încărca jocul. / Unable to load the game.')}</p><button class="outline-button" id="reloadGame" type="button">${esc(state.ui ? tr('retry') : 'Reîncarcă / Reload')}</button></div>`;
+  $('reloadGame').addEventListener('click', () => location.reload());
+}
+
+async function switchLanguage(code) {
+  stopSpeaking();
+  const dropdown = $('languageSelect');
+  dropdown.disabled = true;
+  try {
+    const loaded = await loadLanguage(code);
+    validatePack(loaded.pack);
+    state.language = code;
+    state.ui = loaded.ui;
+    state.pack = loaded.pack;
+    state.progress = loadProgress(code);
+    saveSettings({ language: code });
+    const url = new URL(window.location.href);
+    url.searchParams.set('lang', code);
+    window.history.replaceState(null, '', url);
+    renderStaticCopy();
+    renderStats();
+    freshSession();
+  } catch (error) {
+    showError(error);
+    dropdown.value = state.language;
+  } finally { dropdown.disabled = false; }
+}
+
+$('languageSelect').addEventListener('change', (event) => switchLanguage(event.target.value));
+$('resetButton').addEventListener('click', () => {
+  if (!state.ui || !window.confirm(tr('resetConfirm'))) return;
+  resetProgress(state.language);
+  state.progress = freshProgress();
+  renderStats();
+  freshSession();
+});
+switchLanguage(state.language);

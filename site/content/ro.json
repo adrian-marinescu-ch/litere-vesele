@@ -1,0 +1,977 @@
+{
+  "schemaVersion": 1,
+  "locale": "ro",
+  "name": "Română",
+  "questions": [
+    {
+      "id": "ro-001",
+      "type": "spelling",
+      "difficulty": 1,
+      "category": "hyphen",
+      "prompt": "Completează: „Maria ___ dus la bibliotecă.”",
+      "answer": "s-a",
+      "explanation": "Scriem „s-a” cu cratimă: „s-” ține locul pronumelui „se”, iar „a” ajută la formarea verbului."
+    },
+    {
+      "id": "ro-002",
+      "type": "spelling",
+      "difficulty": 1,
+      "category": "hyphen",
+      "prompt": "Completează: „Copiii ___ jucat în parc.”",
+      "answer": "s-au",
+      "explanation": "„S-au” se scrie cu cratimă atunci când este urmat de un participiu: s-au jucat."
+    },
+    {
+      "id": "ro-003",
+      "type": "spelling",
+      "difficulty": 1,
+      "category": "vocabulary",
+      "prompt": "Completează: „Alegem mere ___ pere?”",
+      "answer": "sau",
+      "explanation": "„Sau” leagă două posibilități. Nu are cratimă."
+    },
+    {
+      "id": "ro-004",
+      "type": "spelling",
+      "difficulty": 1,
+      "category": "hyphen",
+      "prompt": "Completează: „Mama ___ spus să citesc.”",
+      "answer": "mi-a",
+      "explanation": "„Mi-a” se scrie cu cratimă când înseamnă „mie mi-a spus”.",
+      "hint": "Răspunsul este pentru „mie” (eu), nu pentru „nouă” sau „vouă”."
+    },
+    {
+      "id": "ro-005",
+      "type": "single",
+      "difficulty": 1,
+      "category": "hyphen",
+      "prompt": "Alege propoziția scrisă corect.",
+      "options": [
+        {
+          "id": "1",
+          "text": "Ana s-a întors acasă."
+        },
+        {
+          "id": "2",
+          "text": "Ana sa întors acasă."
+        },
+        {
+          "id": "3",
+          "text": "Ana s au întors acasă."
+        }
+      ],
+      "correct": "1",
+      "explanation": "„S-a întors” este forma corectă, cu cratimă între „s” și „a”."
+    },
+    {
+      "id": "ro-006",
+      "type": "single",
+      "difficulty": 1,
+      "category": "hyphen",
+      "prompt": "Care variantă este corectă?",
+      "options": [
+        {
+          "id": "1",
+          "text": "Eu merg l-a școală."
+        },
+        {
+          "id": "2",
+          "text": "Eu merg la școală."
+        },
+        {
+          "id": "3",
+          "text": "Eu merg la-școală."
+        }
+      ],
+      "correct": "2",
+      "explanation": "„La” este aici o prepoziție și nu se desparte prin cratimă."
+    },
+    {
+      "id": "ro-007",
+      "type": "single",
+      "difficulty": 1,
+      "category": "diacritics",
+      "prompt": "Care cuvânt are diacriticele corecte?",
+      "options": [
+        {
+          "id": "1",
+          "text": "păine"
+        },
+        {
+          "id": "2",
+          "text": "pîine"
+        },
+        {
+          "id": "3",
+          "text": "pâine"
+        }
+      ],
+      "correct": "3",
+      "explanation": "În interiorul cuvântului „pâine” folosim „â”, iar la începutul altor cuvinte se folosește adesea „î”."
+    },
+    {
+      "id": "ro-008",
+      "type": "multiple",
+      "difficulty": 1,
+      "category": "grammar",
+      "prompt": "Bifează toate propozițiile scrise corect.",
+      "options": [
+        {
+          "id": "1",
+          "text": "Eu citesc o carte."
+        },
+        {
+          "id": "2",
+          "text": "Mara are un caiet."
+        },
+        {
+          "id": "3",
+          "text": "Noi merge acasă."
+        },
+        {
+          "id": "4",
+          "text": "El aleargă repede."
+        }
+      ],
+      "correct": [
+        "1",
+        "2",
+        "4"
+      ],
+      "explanation": "Verbul trebuie să se potrivească cu subiectul: „noi mergem”, nu „noi merge”."
+    },
+    {
+      "id": "ro-009",
+      "type": "spelling",
+      "difficulty": 1,
+      "category": "hyphen",
+      "prompt": "Completează: „Vreau ___ dau Anei o floare.”",
+      "answer": "să-i",
+      "explanation": "„Să-i” se scrie cu cratimă atunci când înseamnă „să îi”.",
+      "hint": "Folosește forma prescurtată a expresiei „să îi”, cu cratimă."
+    },
+    {
+      "id": "ro-010",
+      "type": "spelling",
+      "difficulty": 1,
+      "category": "hyphen",
+      "prompt": "Completează: „Tata ___ salutat pe vecin.”",
+      "answer": "l-a",
+      "explanation": "„L-a” se scrie cu cratimă: „l-” înlocuiește persoana salutată."
+    },
+    {
+      "id": "ro-011",
+      "type": "single",
+      "difficulty": 1,
+      "category": "punctuation",
+      "prompt": "Cu ce semn încheiem o întrebare?",
+      "options": [
+        {
+          "id": "1",
+          "text": "!"
+        },
+        {
+          "id": "2",
+          "text": "?"
+        },
+        {
+          "id": "3",
+          "text": "."
+        }
+      ],
+      "correct": "2",
+      "explanation": "Semnul întrebării (?) se folosește la sfârșitul unei întrebări."
+    },
+    {
+      "id": "ro-012",
+      "type": "multiple",
+      "difficulty": 1,
+      "category": "diacritics",
+      "prompt": "Selectează toate formele scrise corect.",
+      "options": [
+        {
+          "id": "1",
+          "text": "școală"
+        },
+        {
+          "id": "2",
+          "text": "scoala (cu sensul „școala”, fără diacritice)"
+        },
+        {
+          "id": "3",
+          "text": "mână"
+        },
+        {
+          "id": "4",
+          "text": "pisică"
+        }
+      ],
+      "correct": [
+        "1",
+        "3",
+        "4"
+      ],
+      "explanation": "Diacriticele fac parte din scrierea corectă în limba română."
+    },
+    {
+      "id": "ro-013",
+      "type": "spelling",
+      "difficulty": 1,
+      "category": "diacritics",
+      "prompt": "Completează: „Îmi place ___ desenez.”",
+      "answer": "să",
+      "explanation": "„Să” se scrie cu „ă” când introduce un verb, ca în „să desenez”."
+    },
+    {
+      "id": "ro-014",
+      "type": "spelling",
+      "difficulty": 2,
+      "category": "hyphen",
+      "prompt": "Completează: „Bunica ___ citit o poveste.”",
+      "answer": "ne-a",
+      "explanation": "„Ne-a” se scrie cu cratimă și înseamnă că bunica ne-a citit nouă.",
+      "hint": "Bunica a citit povestea pentru „noi” (nouă)."
+    },
+    {
+      "id": "ro-015",
+      "type": "spelling",
+      "difficulty": 2,
+      "category": "hyphen",
+      "prompt": "Completează: „Învățătoarea ___ lăudat.”",
+      "answer": "m-a",
+      "explanation": "„M-a” se scrie cu cratimă: „m-” arată persoana lăudată.",
+      "hint": "Învățătoarea a lăudat persoana care vorbește: „pe mine”."
+    },
+    {
+      "id": "ro-016",
+      "type": "spelling",
+      "difficulty": 2,
+      "category": "hyphen",
+      "prompt": "Completează: „Doamna ___ explicat lecția.”",
+      "answer": "v-a",
+      "explanation": "„V-a” este forma corectă când doamna v-a explicat vouă.",
+      "hint": "Doamna a explicat lecția pentru „voi” (vouă)."
+    },
+    {
+      "id": "ro-017",
+      "type": "spelling",
+      "difficulty": 2,
+      "category": "hyphen",
+      "prompt": "Completează: „Cine ___ dat creionul?”",
+      "answer": "ți-a",
+      "explanation": "„Ți-a” se scrie cu cratimă și începe cu litera „ț”.",
+      "hint": "Creionul i-a fost dat persoanei căreia îi vorbești: „ție”."
+    },
+    {
+      "id": "ro-018",
+      "type": "spelling",
+      "difficulty": 2,
+      "category": "hyphen",
+      "prompt": "Completează: „Mama ___ oferit Anei o floare.”",
+      "answer": "i-a",
+      "explanation": "„I-a” se scrie cu cratimă când înseamnă „i-a oferit ei”."
+    },
+    {
+      "id": "ro-019",
+      "type": "spelling",
+      "difficulty": 2,
+      "category": "spelling",
+      "prompt": "Completează: „Eu ___ autobuzul dimineața.”",
+      "answer": "iau",
+      "explanation": "„Iau” este verbul „a lua” la persoana I și nu se scrie cu cratimă.",
+      "hint": "Folosește verbul „a lua” la persoana I singular (eu)."
+    },
+    {
+      "id": "ro-020",
+      "type": "spelling",
+      "difficulty": 2,
+      "category": "hyphen",
+      "prompt": "Completează: „Colegii ___ oferit Mariei un cadou.”",
+      "answer": "i-au",
+      "explanation": "„I-au” se scrie cu cratimă: „i-” indică persoana care primește, iar „au” este verb auxiliar."
+    },
+    {
+      "id": "ro-021",
+      "type": "single",
+      "difficulty": 2,
+      "category": "grammar",
+      "prompt": "Alege propoziția cu forma corectă de plural.",
+      "options": [
+        {
+          "id": "1",
+          "text": "Băiatul are doi frații."
+        },
+        {
+          "id": "2",
+          "text": "Băiatul are doi frați."
+        },
+        {
+          "id": "3",
+          "text": "Băiatul are doi frăți."
+        }
+      ],
+      "correct": "2",
+      "explanation": "După numeralul „doi” folosim „frați”, nu „frații”."
+    },
+    {
+      "id": "ro-022",
+      "type": "single",
+      "difficulty": 2,
+      "category": "grammar",
+      "prompt": "Care propoziție este corectă?",
+      "options": [
+        {
+          "id": "1",
+          "text": "Cei trei copii se joacă."
+        },
+        {
+          "id": "2",
+          "text": "Cei trei copiii se joacă."
+        },
+        {
+          "id": "3",
+          "text": "Cei trei copil se joacă."
+        }
+      ],
+      "correct": "1",
+      "explanation": "După „cei trei” spunem „copii” (cu doi „i”)."
+    },
+    {
+      "id": "ro-023",
+      "type": "multiple",
+      "difficulty": 2,
+      "category": "grammar",
+      "prompt": "Alege toate propozițiile scrise corect.",
+      "options": [
+        {
+          "id": "1",
+          "text": "Am trei caiete."
+        },
+        {
+          "id": "2",
+          "text": "Copiii au venit."
+        },
+        {
+          "id": "3",
+          "text": "Fetele este în parc."
+        },
+        {
+          "id": "4",
+          "text": "Doi băieți cântă."
+        }
+      ],
+      "correct": [
+        "1",
+        "2",
+        "4"
+      ],
+      "explanation": "„Fetele sunt în parc”, deoarece subiectul este la plural."
+    },
+    {
+      "id": "ro-024",
+      "type": "spelling",
+      "difficulty": 2,
+      "category": "diacritics",
+      "prompt": "Completează: „Eu ___ merge la film, dacă aș avea timp.”",
+      "answer": "aș",
+      "explanation": "„Aș” este forma auxiliarului folosit pentru condițional: „aș merge”.",
+      "hint": "Folosește auxiliarul condițional pentru „eu” (cum apare și în partea a doua)."
+    },
+    {
+      "id": "ro-025",
+      "type": "single",
+      "difficulty": 2,
+      "category": "grammar",
+      "prompt": "Alege forma potrivită pentru „eu”.",
+      "options": [
+        {
+          "id": "1",
+          "text": "Vreau să fii atent."
+        },
+        {
+          "id": "2",
+          "text": "Vreau să fiu atent."
+        },
+        {
+          "id": "3",
+          "text": "Vreau să fi atent."
+        }
+      ],
+      "correct": "2",
+      "explanation": "Cu „eu”, forma corectă este „să fiu”."
+    },
+    {
+      "id": "ro-026",
+      "type": "multiple",
+      "difficulty": 2,
+      "category": "hyphen",
+      "prompt": "Bifează propozițiile scrise corect.",
+      "options": [
+        {
+          "id": "1",
+          "text": "Mi-a plăcut povestea."
+        },
+        {
+          "id": "2",
+          "text": "Mia plăcut povestea."
+        },
+        {
+          "id": "3",
+          "text": "I-au dat un cadou."
+        },
+        {
+          "id": "4",
+          "text": "Iau dat un cadou."
+        }
+      ],
+      "correct": [
+        "1",
+        "3"
+      ],
+      "explanation": "„Mi-a” și „i-au” se despart prin cratimă când includ un pronume și un verb auxiliar."
+    },
+    {
+      "id": "ro-027",
+      "type": "spelling",
+      "difficulty": 3,
+      "category": "hyphen",
+      "prompt": "Completează: „Am intrat ___ încăpere luminoasă.”",
+      "answer": "într-o",
+      "explanation": "„Într-o” se scrie cu cratimă înaintea unui substantiv feminin, cum este „încăpere”."
+    },
+    {
+      "id": "ro-028",
+      "type": "spelling",
+      "difficulty": 3,
+      "category": "hyphen",
+      "prompt": "Completează: „Am găsit un răspuns ___ manual.”",
+      "answer": "într-un",
+      "explanation": "„Într-un” se scrie cu cratimă înaintea unui substantiv masculin, precum „manual”.",
+      "hint": "Răspunsul se află în interiorul unui singur manual."
+    },
+    {
+      "id": "ro-029",
+      "type": "spelling",
+      "difficulty": 3,
+      "category": "hyphen",
+      "prompt": "Completează: „A ieșit o pisică ___ cutie.”",
+      "answer": "dintr-o",
+      "explanation": "„Dintr-o” se scrie cu cratimă când spunem de unde a ieșit pisica."
+    },
+    {
+      "id": "ro-030",
+      "type": "spelling",
+      "difficulty": 3,
+      "category": "hyphen",
+      "prompt": "Completează: „Am ales un creion ___ set nou.”",
+      "answer": "dintr-un",
+      "explanation": "„Dintr-un” se scrie cu cratimă înaintea substantivului masculin „set”."
+    },
+    {
+      "id": "ro-031",
+      "type": "spelling",
+      "difficulty": 3,
+      "category": "hyphen",
+      "prompt": "Completează: „Ne-am jucat ___ v-ați ascunselea.”",
+      "answer": "de-a",
+      "explanation": "În numele jocului „de-a v-ați ascunselea”, „de-a” se scrie cu cratimă."
+    },
+    {
+      "id": "ro-032",
+      "type": "spelling",
+      "difficulty": 3,
+      "category": "hyphen",
+      "prompt": "Completează: „___ întâlnit după școală.”",
+      "answer": "ne-am",
+      "explanation": "„Ne-am întâlnit” se scrie cu cratimă între „ne” și „am”.",
+      "hint": "Subiectul este „noi”. Scrie forma cu pronume și auxiliar."
+    },
+    {
+      "id": "ro-033",
+      "type": "spelling",
+      "difficulty": 3,
+      "category": "hyphen",
+      "prompt": "Completează: „___ gândit la răspuns.”",
+      "answer": "m-am",
+      "explanation": "În „m-am gândit”, pronumele și auxiliarul se leagă prin cratimă.",
+      "hint": "Subiectul este „eu”. Scrie forma reflexivă cu auxiliar."
+    },
+    {
+      "id": "ro-034",
+      "type": "spelling",
+      "difficulty": 3,
+      "category": "hyphen",
+      "prompt": "Completează: „___ pregătit pentru concurs?”",
+      "answer": "te-ai",
+      "explanation": "„Te-ai” se scrie cu cratimă înaintea verbului „pregătit”.",
+      "hint": "Întrebarea se adresează unei singure persoane: „tu”."
+    },
+    {
+      "id": "ro-035",
+      "type": "single",
+      "difficulty": 3,
+      "category": "vocabulary",
+      "prompt": "Care propoziție exprimă că ploaia s-a oprit?",
+      "options": [
+        {
+          "id": "1",
+          "text": "Numai plouă."
+        },
+        {
+          "id": "2",
+          "text": "Nu mai plouă."
+        },
+        {
+          "id": "3",
+          "text": "Nu-mai plouă."
+        }
+      ],
+      "correct": "2",
+      "explanation": "„Nu mai” se scrie în două cuvinte când ceva nu se mai întâmplă."
+    },
+    {
+      "id": "ro-036",
+      "type": "single",
+      "difficulty": 3,
+      "category": "diacritics",
+      "prompt": "Alege propoziția cu diacritice corecte.",
+      "options": [
+        {
+          "id": "1",
+          "text": "Știe să cânte."
+        },
+        {
+          "id": "2",
+          "text": "Stie sa cante."
+        },
+        {
+          "id": "3",
+          "text": "Știe sa cânte."
+        }
+      ],
+      "correct": "1",
+      "explanation": "În scrierea standard, folosim diacriticele „ș”, „ă” și „â”."
+    },
+    {
+      "id": "ro-037",
+      "type": "multiple",
+      "difficulty": 3,
+      "category": "punctuation",
+      "prompt": "Bifează toate propozițiile cu semne de punctuație potrivite.",
+      "options": [
+        {
+          "id": "1",
+          "text": "Ce faci?"
+        },
+        {
+          "id": "2",
+          "text": "Ce surpriză!"
+        },
+        {
+          "id": "3",
+          "text": "Mergem la magazin."
+        },
+        {
+          "id": "4",
+          "text": "Ce faci! (întrebare obișnuită)"
+        }
+      ],
+      "correct": [
+        "1",
+        "2",
+        "3"
+      ],
+      "explanation": "Întrebările se termină cu „?”, exclamațiile cu „!”, iar enunțurile obișnuite cu „.”."
+    },
+    {
+      "id": "ro-038",
+      "type": "spelling",
+      "difficulty": 3,
+      "category": "hyphen",
+      "prompt": "Completează: „___ făcut lecțiile înainte de cină.”",
+      "answer": "mi-am",
+      "explanation": "„Mi-am” se scrie cu cratimă atunci când acțiunea este făcută pentru sine.",
+      "hint": "Subiectul este „eu”; lecțiile au fost făcute pentru mine."
+    },
+    {
+      "id": "ro-039",
+      "type": "single",
+      "difficulty": 3,
+      "category": "hyphen",
+      "prompt": "Alege scrierea corectă.",
+      "options": [
+        {
+          "id": "1",
+          "text": "Am mers într-o excursie."
+        },
+        {
+          "id": "2",
+          "text": "Am mers întro excursie."
+        },
+        {
+          "id": "3",
+          "text": "Am mers într o excursie."
+        }
+      ],
+      "correct": "1",
+      "explanation": "„Într-o” se scrie cu cratimă între cele două părți."
+    },
+    {
+      "id": "ro-040",
+      "type": "spelling",
+      "difficulty": 4,
+      "category": "grammar",
+      "prompt": "Completează: „Trebuie să ___ atent la explicații.”",
+      "answer": "fii",
+      "explanation": "Când îi spui cuiva „tu trebuie să fii”, forma „fii” are doi „i”.",
+      "hint": "Propoziția se adresează unei persoane: „tu”. Folosește verbul „a fi”."
+    },
+    {
+      "id": "ro-041",
+      "type": "spelling",
+      "difficulty": 4,
+      "category": "grammar",
+      "prompt": "Completează: „Nu ___ supărat!”",
+      "answer": "fi",
+      "explanation": "În îndemnul negativ „Nu fi supărat!”, folosim un singur „i”."
+    },
+    {
+      "id": "ro-042",
+      "type": "spelling",
+      "difficulty": 4,
+      "category": "grammar",
+      "prompt": "Completează: „___ curajos!”",
+      "answer": "Fii",
+      "explanation": "În îndemnul afirmativ „Fii curajos!”, folosim doi „i”.",
+      "hint": "Folosește imperativul afirmativ al verbului „a fi”, pentru „tu”."
+    },
+    {
+      "id": "ro-043",
+      "type": "spelling",
+      "difficulty": 4,
+      "category": "grammar",
+      "prompt": "Completează: „Poți ___ de ajutor.”",
+      "answer": "fi",
+      "explanation": "După „poți” folosim infinitivul „fi”, cu un singur „i”."
+    },
+    {
+      "id": "ro-044",
+      "type": "spelling",
+      "difficulty": 4,
+      "category": "grammar",
+      "prompt": "Completează: „Sper să ___ înțeles lecția.”",
+      "answer": "fi",
+      "explanation": "„Să fi înțeles” este o formă verbală compusă și are un singur „i”."
+    },
+    {
+      "id": "ro-045",
+      "type": "spelling",
+      "difficulty": 4,
+      "category": "grammar",
+      "prompt": "Completează: „Vreau să ___ elev bun.”",
+      "answer": "fiu",
+      "explanation": "Pentru persoana I, forma corectă este „eu să fiu”.",
+      "hint": "Folosește verbul „a fi”, la persoana I: „eu”."
+    },
+    {
+      "id": "ro-046",
+      "type": "spelling",
+      "difficulty": 4,
+      "category": "grammar",
+      "prompt": "Completează: „Aș ___ venit dacă puteam.”",
+      "answer": "fi",
+      "explanation": "La condiționalul perfect scriem „aș fi venit”, cu un singur „i”."
+    },
+    {
+      "id": "ro-047",
+      "type": "single",
+      "difficulty": 4,
+      "category": "grammar",
+      "prompt": "Alege propoziția scrisă corect.",
+      "options": [
+        {
+          "id": "1",
+          "text": "Tu trebuie să ști răspunsul."
+        },
+        {
+          "id": "2",
+          "text": "Tu trebuie să știi răspunsul."
+        },
+        {
+          "id": "3",
+          "text": "Tu trebuie să știii răspunsul."
+        }
+      ],
+      "correct": "2",
+      "explanation": "„Tu știi” are doi „i”."
+    },
+    {
+      "id": "ro-048",
+      "type": "multiple",
+      "difficulty": 4,
+      "category": "grammar",
+      "prompt": "Alege toate enunțurile corecte.",
+      "options": [
+        {
+          "id": "1",
+          "text": "Nu fi neatent!"
+        },
+        {
+          "id": "2",
+          "text": "Fii atent!"
+        },
+        {
+          "id": "3",
+          "text": "Să fii sănătos!"
+        },
+        {
+          "id": "4",
+          "text": "Nu fii neatent!"
+        }
+      ],
+      "correct": [
+        "1",
+        "2",
+        "3"
+      ],
+      "explanation": "La imperativul negativ folosim „nu fi”, iar la imperativul afirmativ „fii”."
+    },
+    {
+      "id": "ro-049",
+      "type": "spelling",
+      "difficulty": 4,
+      "category": "hyphen",
+      "prompt": "Completează: „Mara ___ făcut tema.”",
+      "answer": "și-a",
+      "explanation": "„Și-a” se scrie cu cratimă atunci când exprimă o acțiune făcută de subiect pentru sine.",
+      "hint": "Mara a făcut tema pentru ea însăși. Folosește forma reflexivă cu cratimă."
+    },
+    {
+      "id": "ro-050",
+      "type": "spelling",
+      "difficulty": 4,
+      "category": "hyphen",
+      "prompt": "Completează: „Elevii ___ pregătit caietele.”",
+      "answer": "și-au",
+      "explanation": "„Și-au” se scrie cu cratimă la plural: „elevii și-au pregătit”.",
+      "hint": "Elevii au pregătit caietele pentru ei înșiși. Folosește forma reflexivă."
+    },
+    {
+      "id": "ro-051",
+      "type": "spelling",
+      "difficulty": 4,
+      "category": "hyphen",
+      "prompt": "Completează: „___ înscris la concurs?”",
+      "answer": "v-ați",
+      "explanation": "„V-ați” se scrie cu cratimă: „voi v-ați înscris”.",
+      "hint": "Întrebarea se adresează mai multor persoane: „voi”."
+    },
+    {
+      "id": "ro-052",
+      "type": "spelling",
+      "difficulty": 4,
+      "category": "hyphen",
+      "prompt": "Completează: „___ făcut bagajul?”",
+      "answer": "ți-ai",
+      "explanation": "„Ți-ai” se scrie cu cratimă: „tu ți-ai făcut bagajul”.",
+      "hint": "Întrebarea se adresează unei singure persoane: „tu”."
+    },
+    {
+      "id": "ro-053",
+      "type": "single",
+      "difficulty": 4,
+      "category": "hyphen",
+      "prompt": "Alege varianta corectă.",
+      "options": [
+        {
+          "id": "1",
+          "text": "Mi-am pregătit ghiozdanul."
+        },
+        {
+          "id": "2",
+          "text": "Miam pregătit ghiozdanul."
+        },
+        {
+          "id": "3",
+          "text": "Mi am pregătit ghiozdanul."
+        }
+      ],
+      "correct": "1",
+      "explanation": "„Mi-am” se scrie cu cratimă, nu legat și nici ca două cuvinte separate."
+    },
+    {
+      "id": "ro-054",
+      "type": "spelling",
+      "difficulty": 5,
+      "category": "spelling",
+      "prompt": "Completează: „Nu am ___ motiv să întârzii.”",
+      "answer": "niciun",
+      "explanation": "„Niciun” se scrie într-un singur cuvânt când determină un substantiv: „niciun motiv”.",
+      "hint": "Scrie într-un singur cuvânt adjectivul negativ format din „nici” și „un”."
+    },
+    {
+      "id": "ro-055",
+      "type": "spelling",
+      "difficulty": 5,
+      "category": "spelling",
+      "prompt": "Completează: „Nu am ___ întrebare.”",
+      "answer": "nicio",
+      "explanation": "„Nicio” se scrie legat când determină substantivul „întrebare”.",
+      "hint": "Scrie într-un singur cuvânt adjectivul negativ format din „nici” și „o”."
+    },
+    {
+      "id": "ro-056",
+      "type": "spelling",
+      "difficulty": 5,
+      "category": "spelling",
+      "prompt": "Completează: „Ai ___ creion de rezervă?”",
+      "answer": "vreun",
+      "explanation": "„Vreun” se scrie legat, fără cratimă.",
+      "hint": "Scrie într-un singur cuvânt forma compusă din „vre” și „un”."
+    },
+    {
+      "id": "ro-057",
+      "type": "spelling",
+      "difficulty": 5,
+      "category": "spelling",
+      "prompt": "Completează: „Ai ___ idee pentru proiect?”",
+      "answer": "vreo",
+      "explanation": "„Vreo” se scrie într-un singur cuvânt.",
+      "hint": "Scrie într-un singur cuvânt forma compusă din „vre” și „o”."
+    },
+    {
+      "id": "ro-058",
+      "type": "spelling",
+      "difficulty": 5,
+      "category": "grammar",
+      "prompt": "Completează: „Avem ___ învățătoare ca anul trecut.”",
+      "answer": "aceeași",
+      "explanation": "Folosim „aceeași” pentru singular feminin: „aceeași învățătoare”.",
+      "hint": "Este vorba despre exact aceea de anul trecut, nu despre alta (singular feminin)."
+    },
+    {
+      "id": "ro-059",
+      "type": "spelling",
+      "difficulty": 5,
+      "category": "grammar",
+      "prompt": "Completează: „Au venit ___ copii ca ieri.”",
+      "answer": "aceiași",
+      "explanation": "Folosim „aceiași” la plural masculin: „aceiași copii”.",
+      "hint": "Este vorba despre exact copiii de ieri, nu despre alții (plural masculin)."
+    },
+    {
+      "id": "ro-060",
+      "type": "spelling",
+      "difficulty": 5,
+      "category": "vocabulary",
+      "prompt": "Completează: „___ obișnuiam să citesc seara.”",
+      "answer": "altădată",
+      "explanation": "„Altădată” înseamnă „odinioară”, de aceea se scrie legat.",
+      "hint": "Folosește un singur cuvânt cu sensul „odinioară”, format din „altă” și „dată”."
+    },
+    {
+      "id": "ro-061",
+      "type": "spelling",
+      "difficulty": 5,
+      "category": "vocabulary",
+      "prompt": "Completează: „___, s-a stins lumina.”",
+      "answer": "deodată",
+      "explanation": "„Deodată” înseamnă „brusc” și se scrie într-un singur cuvânt.",
+      "hint": "Folosește un singur cuvânt cu sensul „brusc”, format din „de” și „odată”."
+    },
+    {
+      "id": "ro-062",
+      "type": "spelling",
+      "difficulty": 5,
+      "category": "vocabulary",
+      "prompt": "Completează: „___ mă uit la stele.”",
+      "answer": "câteodată",
+      "explanation": "„Câteodată” înseamnă „uneori” și se scrie într-un singur cuvânt.",
+      "hint": "Folosește un singur cuvânt cu sensul „uneori”, format din „câte” și „odată”."
+    },
+    {
+      "id": "ro-063",
+      "type": "spelling",
+      "difficulty": 5,
+      "category": "hyphen",
+      "prompt": "Completează: „Ai avut, ___, dreptate.”",
+      "answer": "într-adevăr",
+      "explanation": "Expresia „într-adevăr” se scrie cu cratimă și păstrează diacriticele.",
+      "hint": "Folosește expresia cu sensul „cu adevărat”, formată din „într” și „adevăr”."
+    },
+    {
+      "id": "ro-064",
+      "type": "spelling",
+      "difficulty": 5,
+      "category": "spelling",
+      "prompt": "Completează răspunsul: „— Vrei să vii? — ___!”",
+      "answer": "Bineînțeles",
+      "explanation": "„Bineînțeles” se scrie într-un singur cuvânt, cu „î” la începutul elementului „înțeles”.",
+      "hint": "Folosește un singur cuvânt cu sensul „desigur”, format din „bine” și „înțeles”."
+    },
+    {
+      "id": "ro-065",
+      "type": "spelling",
+      "difficulty": 5,
+      "category": "spelling",
+      "prompt": "Completează: „Nu voi uita ___ această zi.”",
+      "answer": "niciodată",
+      "explanation": "„Niciodată” înseamnă „în niciun moment” și se scrie legat.",
+      "hint": "Folosește un singur cuvânt cu sensul „în niciun moment”, format din „nici” și „odată”."
+    },
+    {
+      "id": "ro-066",
+      "type": "single",
+      "difficulty": 5,
+      "category": "hyphen",
+      "prompt": "Alege scrierea corectă.",
+      "options": [
+        {
+          "id": "1",
+          "text": "Ne-am întors devreme."
+        },
+        {
+          "id": "2",
+          "text": "Neam întors devreme."
+        },
+        {
+          "id": "3",
+          "text": "Ne am întors devreme."
+        }
+      ],
+      "correct": "1",
+      "explanation": "„Ne-am” se scrie cu cratimă înainte de participiu."
+    },
+    {
+      "id": "ro-067",
+      "type": "multiple",
+      "difficulty": 5,
+      "category": "hyphen",
+      "prompt": "Selectează toate propozițiile corecte.",
+      "options": [
+        {
+          "id": "1",
+          "text": "Am văzut un copil."
+        },
+        {
+          "id": "2",
+          "text": "M-am dus acasă."
+        },
+        {
+          "id": "3",
+          "text": "S-au întors la timp."
+        },
+        {
+          "id": "4",
+          "text": "Mergem s-au rămânem?"
+        }
+      ],
+      "correct": [
+        "1",
+        "2",
+        "3"
+      ],
+      "explanation": "„Sau” înseamnă „ori” și nu se scrie cu cratimă; „s-au” apare în forme verbale."
+    }
+  ]
+}

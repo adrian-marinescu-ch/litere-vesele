@@ -1,0 +1,427 @@
+{
+  "schemaVersion": 1,
+  "locale": "en",
+  "name": "English",
+  "questions": [
+    {
+      "id": "en-001",
+      "type": "spelling",
+      "difficulty": 1,
+      "category": "spelling",
+      "prompt": "Fill in: “I ___ want to be late.”",
+      "answer": "don't",
+      "explanation": "Don't is short for do not. Use an apostrophe to show the missing letter.",
+      "hint": "Use the contraction of 'do not'."
+    },
+    {
+      "id": "en-002",
+      "type": "spelling",
+      "difficulty": 1,
+      "category": "spelling",
+      "prompt": "Fill in: “___ raining outside.”",
+      "answer": "It's",
+      "explanation": "It's means it is. Its (without an apostrophe) shows possession.",
+      "hint": "Use the contraction of 'it is'."
+    },
+    {
+      "id": "en-003",
+      "type": "spelling",
+      "difficulty": 1,
+      "category": "spelling",
+      "prompt": "Fill in: “___ going to school.”",
+      "answer": "We're",
+      "explanation": "We're means we are, so it needs an apostrophe.",
+      "hint": "Use the contraction of 'we are'."
+    },
+    {
+      "id": "en-004",
+      "type": "single",
+      "difficulty": 1,
+      "category": "grammar",
+      "prompt": "Choose the grammatically correct sentence.",
+      "options": [
+        {
+          "id": "1",
+          "text": "She have a book."
+        },
+        {
+          "id": "2",
+          "text": "She has a book."
+        },
+        {
+          "id": "3",
+          "text": "She having a book."
+        }
+      ],
+      "correct": "2",
+      "explanation": "With she or he, use has in the present tense."
+    },
+    {
+      "id": "en-005",
+      "type": "multiple",
+      "difficulty": 1,
+      "category": "grammar",
+      "prompt": "Select every correct sentence.",
+      "options": [
+        {
+          "id": "1",
+          "text": "I like apples."
+        },
+        {
+          "id": "2",
+          "text": "He runs fast."
+        },
+        {
+          "id": "3",
+          "text": "She are happy."
+        },
+        {
+          "id": "4",
+          "text": "We read books."
+        }
+      ],
+      "correct": [
+        "1",
+        "2",
+        "4"
+      ],
+      "explanation": "With she, use is; with we, use the base verb form."
+    },
+    {
+      "id": "en-006",
+      "type": "spelling",
+      "difficulty": 2,
+      "category": "spelling",
+      "prompt": "Fill in: “He ___ like carrots.”",
+      "answer": "doesn't",
+      "explanation": "Doesn't means does not. Use it with he, she, or it.",
+      "hint": "Use the contraction of 'does not'."
+    },
+    {
+      "id": "en-007",
+      "type": "spelling",
+      "difficulty": 2,
+      "category": "spelling",
+      "prompt": "Fill in: “I ___ find my pencil.”",
+      "answer": "can't",
+      "explanation": "Can't is a contraction of cannot.",
+      "hint": "Use the contraction of 'cannot'."
+    },
+    {
+      "id": "en-008",
+      "type": "spelling",
+      "difficulty": 2,
+      "category": "spelling",
+      "prompt": "Fill in: “___ playing in the garden.”",
+      "answer": "They're",
+      "explanation": "They're means they are; their shows ownership.",
+      "hint": "Use the contraction of 'they are'."
+    },
+    {
+      "id": "en-009",
+      "type": "single",
+      "difficulty": 2,
+      "category": "vocabulary",
+      "prompt": "Choose the correct spelling.",
+      "options": [
+        {
+          "id": "1",
+          "text": "There dog is friendly."
+        },
+        {
+          "id": "2",
+          "text": "Their dog is friendly."
+        },
+        {
+          "id": "3",
+          "text": "They’re dog is friendly."
+        }
+      ],
+      "correct": "2",
+      "explanation": "Their means belonging to them. There refers to a place."
+    },
+    {
+      "id": "en-010",
+      "type": "multiple",
+      "difficulty": 2,
+      "category": "grammar",
+      "prompt": "Select every correct sentence.",
+      "options": [
+        {
+          "id": "1",
+          "text": "We were late."
+        },
+        {
+          "id": "2",
+          "text": "They are playing."
+        },
+        {
+          "id": "3",
+          "text": "He don’t play football."
+        },
+        {
+          "id": "4",
+          "text": "I have two pencils."
+        }
+      ],
+      "correct": [
+        "1",
+        "2",
+        "4"
+      ],
+      "explanation": "With he, we use doesn't, not don't."
+    },
+    {
+      "id": "en-011",
+      "type": "spelling",
+      "difficulty": 3,
+      "category": "spelling",
+      "prompt": "Fill in: “___ doing great!”",
+      "answer": "You're",
+      "explanation": "You're means you are, while your shows ownership.",
+      "hint": "Use the contraction of 'you are'."
+    },
+    {
+      "id": "en-012",
+      "type": "spelling",
+      "difficulty": 3,
+      "category": "spelling",
+      "prompt": "Fill in: “The answer ___ difficult.”",
+      "answer": "isn't",
+      "explanation": "Isn't is short for is not.",
+      "hint": "Use the contraction of 'is not'."
+    },
+    {
+      "id": "en-013",
+      "type": "spelling",
+      "difficulty": 3,
+      "category": "spelling",
+      "prompt": "Fill in: “She ___ at home yesterday.”",
+      "answer": "wasn't",
+      "explanation": "Wasn't means was not and refers to the past.",
+      "hint": "Use the contraction of 'was not'."
+    },
+    {
+      "id": "en-014",
+      "type": "single",
+      "difficulty": 3,
+      "category": "grammar",
+      "prompt": "Which sentence uses the past tense correctly?",
+      "options": [
+        {
+          "id": "1",
+          "text": "I goed to school yesterday."
+        },
+        {
+          "id": "2",
+          "text": "I went to school yesterday."
+        },
+        {
+          "id": "3",
+          "text": "I go to school yesterday."
+        }
+      ],
+      "correct": "2",
+      "explanation": "The past form of go is went."
+    },
+    {
+      "id": "en-015",
+      "type": "multiple",
+      "difficulty": 3,
+      "category": "grammar",
+      "prompt": "Select every correct sentence.",
+      "options": [
+        {
+          "id": "1",
+          "text": "She doesn't like rain."
+        },
+        {
+          "id": "2",
+          "text": "We haven't eaten yet."
+        },
+        {
+          "id": "3",
+          "text": "He don't have a pencil."
+        },
+        {
+          "id": "4",
+          "text": "They didn't come."
+        }
+      ],
+      "correct": [
+        "1",
+        "2",
+        "4"
+      ],
+      "explanation": "Use doesn't with he or she; use don't with I or they."
+    },
+    {
+      "id": "en-016",
+      "type": "spelling",
+      "difficulty": 4,
+      "category": "hyphen",
+      "prompt": "Fill in: “It was a ___ story.”",
+      "answer": "well-known",
+      "explanation": "Well-known is hyphenated when it describes a noun immediately after it.",
+      "hint": "Combine 'well' and 'known' to describe the noun 'story'."
+    },
+    {
+      "id": "en-017",
+      "type": "spelling",
+      "difficulty": 4,
+      "category": "hyphen",
+      "prompt": "Fill in: “They made a ___ plan.”",
+      "answer": "long-term",
+      "explanation": "Long-term uses a hyphen when it describes a noun such as plan.",
+      "hint": "Combine 'long' and 'term' before the noun 'plan'."
+    },
+    {
+      "id": "en-018",
+      "type": "spelling",
+      "difficulty": 4,
+      "category": "hyphen",
+      "prompt": "Fill in: “I counted ___ stars.”",
+      "answer": "twenty-one",
+      "explanation": "Compound numbers from twenty-one to ninety-nine have hyphens.",
+      "hint": "Write the number 21 in words."
+    },
+    {
+      "id": "en-019",
+      "type": "single",
+      "difficulty": 4,
+      "category": "grammar",
+      "prompt": "Choose the correct sentence.",
+      "options": [
+        {
+          "id": "1",
+          "text": "Your very kind."
+        },
+        {
+          "id": "2",
+          "text": "You're very kind."
+        },
+        {
+          "id": "3",
+          "text": "Youre very kind."
+        }
+      ],
+      "correct": "2",
+      "explanation": "You're means you are; your means belonging to you."
+    },
+    {
+      "id": "en-020",
+      "type": "multiple",
+      "difficulty": 4,
+      "category": "punctuation",
+      "prompt": "Choose all sentences with correctly placed apostrophes.",
+      "options": [
+        {
+          "id": "1",
+          "text": "It's raining."
+        },
+        {
+          "id": "2",
+          "text": "The dog's collar is red."
+        },
+        {
+          "id": "3",
+          "text": "Its' tail is long."
+        },
+        {
+          "id": "4",
+          "text": "She's ready."
+        }
+      ],
+      "correct": [
+        "1",
+        "2",
+        "4"
+      ],
+      "explanation": "The possessive its has no apostrophe. It's means it is."
+    },
+    {
+      "id": "en-021",
+      "type": "spelling",
+      "difficulty": 5,
+      "category": "hyphen",
+      "prompt": "Fill in: “My ___ is visiting.”",
+      "answer": "mother-in-law",
+      "explanation": "Mother-in-law is a compound family term spelled with two hyphens.",
+      "hint": "Write the compound name for your spouse's mother."
+    },
+    {
+      "id": "en-022",
+      "type": "spelling",
+      "difficulty": 5,
+      "category": "hyphen",
+      "prompt": "Fill in: “This is an ___ map.”",
+      "answer": "up-to-date",
+      "explanation": "Up-to-date is hyphenated when it appears before a noun.",
+      "hint": "Use the expression that means 'current', made from 'up', 'to', and 'date'."
+    },
+    {
+      "id": "en-023",
+      "type": "spelling",
+      "difficulty": 5,
+      "category": "hyphen",
+      "prompt": "Fill in: “Practice builds ___.”",
+      "answer": "self-confidence",
+      "explanation": "Self-confidence is a noun spelled with a hyphen.",
+      "hint": "Use the noun formed from 'self' and 'confidence'."
+    },
+    {
+      "id": "en-024",
+      "type": "single",
+      "difficulty": 5,
+      "category": "punctuation",
+      "prompt": "Choose the correct possessive form.",
+      "options": [
+        {
+          "id": "1",
+          "text": "The childrens' toys are here."
+        },
+        {
+          "id": "2",
+          "text": "The children's toys are here."
+        },
+        {
+          "id": "3",
+          "text": "The childrens toys are here."
+        }
+      ],
+      "correct": "2",
+      "explanation": "Children is already plural, so add 's to show possession."
+    },
+    {
+      "id": "en-025",
+      "type": "multiple",
+      "difficulty": 5,
+      "category": "grammar",
+      "prompt": "Select every correct sentence.",
+      "options": [
+        {
+          "id": "1",
+          "text": "If I were you, I'd ask."
+        },
+        {
+          "id": "2",
+          "text": "She's already left."
+        },
+        {
+          "id": "3",
+          "text": "They was already here."
+        },
+        {
+          "id": "4",
+          "text": "The children have finished."
+        }
+      ],
+      "correct": [
+        "1",
+        "2",
+        "4"
+      ],
+      "explanation": "Use were with they, and have with plural subjects."
+    }
+  ]
+}
