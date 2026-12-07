@@ -45,6 +45,46 @@ function speak(text) {
 }
 
 
+function setupGameNav() {
+  let nav = $('gameNav');
+  if (!nav) {
+    nav = document.createElement('nav');
+    nav.id = 'gameNav'; nav.className = 'game-nav';
+    $('main').append(nav);
+  }
+  const labels = state.language === 'ro' ? ['Joacă','Niveluri','Premii','Setări'] : ['Play','Levels','Rewards','Settings'];
+  const icons = ['🎮','🗺️','🏆','⚙️'];
+  nav.setAttribute('aria-label', tr('navAria'));
+  nav.innerHTML = labels.map((label,i)=>'<button type="button" aria-pressed="'+(i===0)+'"><span aria-hidden="true" style="font-size:24px">'+icons[i]+'</span><span>'+label+'</span></button>').join('');
+  const sections = [document.querySelector('.quiz-wrap'),document.querySelector('.journey-card'),document.querySelector('.badges-card'),document.querySelector('.privacy-row')];
+  function select(index) {
+    const mobile = window.matchMedia('(max-width:800px)').matches;
+    sections.forEach((section,i)=>{section.hidden=mobile && i!==index;});
+    $('sidebar').hidden=mobile && index===0;
+    nav.querySelectorAll('button').forEach((b,i)=>b.setAttribute('aria-pressed',String(i===index)));
+    if(index===3) $('languageSelect').focus();
+    else if(!mobile) sections[index].scrollIntoView({block:'nearest'});
+  }
+  nav.querySelectorAll('button').forEach((b,i)=>b.addEventListener('click',()=>select(i)));
+  if (!nav.dataset.ready) {
+    window.matchMedia('(max-width:800px)').addEventListener('change',()=>nav.querySelector('button').click());
+    nav.dataset.ready='true';
+  }
+  select(0);
+}
+function celebrate() {
+  if(window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const burst=document.createElement('div');burst.className='game-burst';burst.setAttribute('aria-hidden','true');
+  for(let i=0;i<16;i++){
+    const star=document.createElement('i');star.textContent=['⭐','✦','✨'][i%3];
+    const a=i*Math.PI/8, d=90+Math.random()*110;
+    star.style.setProperty('--dx',Math.cos(a)*d+'px');star.style.setProperty('--dy',Math.sin(a)*d+'px');star.style.setProperty('--rot',i*45+'deg');burst.append(star);
+  }
+  document.body.append(burst);setTimeout(()=>burst.remove(),900);
+}
+function pulse(id) {
+  const el=$(id);if(!el)return;el.classList.remove('game-pulse');void el.offsetWidth;el.classList.add('game-pulse');
+}
 function renderStaticCopy() {
   document.documentElement.lang = state.language;
   document.title = tr('siteTitle');
@@ -60,6 +100,7 @@ function renderStaticCopy() {
   $('languageSelect').value = state.language;
   $('languageSelect').setAttribute('aria-label', tr('languageLabel'));
   setText('sessionLabel', tr('sessionLabel', { n: ROUND_LENGTH }));
+  setupGameNav();
 }
 
 function renderStats() {
@@ -125,7 +166,7 @@ function renderQuestion() {
     <div class="quiz-top"><span class="question-counter">${esc(tr('questionCount', { current: state.session.count + 1, total: ROUND_LENGTH }))}</span><span class="question-points">${esc(tr('questionPoints', { points: maxPoints }))}</span></div>
     <div class="progress-track" role="progressbar" aria-label="${esc(tr('sessionLabel', { n: ROUND_LENGTH }))}" aria-valuemin="0" aria-valuemax="${ROUND_LENGTH}" aria-valuenow="${state.session.count}"><div class="progress-fill" style="width:${percent}%"></div></div>
     <div class="question-meta"><span class="category-tag">${esc(tr(`categories.${q.category}`))}</span><span class="difficulty-tag">${esc(tr('difficulty', { n: q.difficulty }))}</span></div>
-    <div class="question-title-row"><h3 class="question-heading" tabindex="-1" id="questionHeading">${esc(q.prompt)}</h3>${canSpeak() ? `<button type="button" class="listen-button" id="speakQuestion" aria-label="${esc(tr('listenQuestion'))}" title="${esc(tr('listenQuestion'))}">🔊 <span>${esc(tr('listenQuestion'))}</span></button>` : ''}</div>
+    <div class="game-mascot" id="gameMascot" aria-hidden="true">📖</div><div class="question-title-row"><h3 class="question-heading" tabindex="-1" id="questionHeading">${esc(q.prompt)}</h3>${canSpeak() ? `<button type="button" class="listen-button" id="speakQuestion" aria-label="${esc(tr('listenQuestion'))}" title="${esc(tr('listenQuestion'))}">🔊 <span>${esc(tr('listenQuestion'))}</span></button>` : ''}</div>
     <p class="question-help">${esc(tr(`${q.type}Hint`))}</p>
     ${q.hint ? `<p class="question-clue"><span aria-hidden="true">💡</span> ${esc(q.hint)}</p>` : ''}
     ${inputHTML(q)}
@@ -204,6 +245,8 @@ function submitAnswer() {
   const correct = isCorrect(q, state.answer);
   const assisted = q.type === 'spelling' && state.tileMode;
   const points = correct ? getPoints(q, state.progress.streak, assisted) : 0;
+  const previousLevel = state.progress.level;
+  const previousBadges = state.progress.badges.length;
   state.progress = applyResult(state.progress, { correct, points });
   state.session.count += 1;
   state.session.correct += Number(correct);
@@ -214,13 +257,24 @@ function submitAnswer() {
   saveProgress(state.language, state.progress);
   renderStats();
 
+  const mascot=$('gameMascot');
+  mascot.textContent=correct?'🤩':'💡';pulse('gameMascot');
+  const fill=$('quizPanel').querySelector('.progress-fill');
+  fill.style.width=(state.session.count/ROUND_LENGTH*100)+'%';
+  fill.parentElement.setAttribute('aria-valuenow',String(state.session.count));
+  if(correct){celebrate();pulse('xpValue');pulse('streakValue');}
+  if(state.progress.level!==previousLevel)pulse('levelValue');
+  if(state.progress.badges.length>previousBadges)pulse('badges');
   const answer = correctAnswerText(q);
   const mainFeedback = correct ? esc(tr('earned', { n: points })) : `<strong>${esc(tr('correctLabel', { answer }))}</strong>`;
   $('feedbackMount').innerHTML = `<div class="feedback ${correct ? 'success' : 'retry'}">
     <div class="feedback-title"><span aria-hidden="true">${correct ? '🌟' : '💡'}</span>${esc(tr(correct ? 'correctTitle' : 'wrongTitle'))}</div>
     <p>${mainFeedback}</p><p><strong>${esc(tr('explanationLabel'))}</strong> ${esc(q.explanation)}</p><p class="read-aloud-tip">${esc(tr('readAloudPrompt'))}</p>
-    ${canSpeak() ? `<button type="button" class="listen-button" id="speakExplanation">🔊 ${esc(tr('listenExplanation'))}</button>` : ''}
+    ${canSpeak() ? `<button type="button" class="listen-button" id="speakExplanation" aria-label="${esc(tr('listenExplanation'))}" title="${esc(tr('listenExplanation'))}">🔊</button>` : ''}
   </div>`;
+  if(state.progress.level>previousLevel){
+    const reward=document.createElement('p');reward.textContent='🏆 '+tr('difficulty',{n:state.progress.level});reward.className='game-pulse';$('feedbackMount').append(reward);
+  }
   $('speakExplanation')?.addEventListener('click', () => speak(q.explanation));
   $('quizPanel').querySelectorAll('input').forEach((input) => { input.disabled = true; });
   $('quizPanel').querySelectorAll('[data-tile], #undoTile, #clearTiles').forEach((b) => { b.disabled = true; });
@@ -245,6 +299,7 @@ function showSummary() {
     <button class="primary-button" id="newRound" type="button">${esc(tr('playAgain'))}</button></div>`;
   $('newRound').addEventListener('click', () => { freshSession(); $('questionHeading')?.focus({ preventScroll: true }); });
   $('questionHeading').focus({ preventScroll: true });
+  if(perfectish) celebrate();
 }
 
 function showError(error) {
