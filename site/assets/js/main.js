@@ -45,6 +45,15 @@ function speak(text) {
 }
 
 
+// Safari's visual viewport also tracks the software keyboard.
+function syncGameViewport() {
+  const height = window.visualViewport?.height ?? window.innerHeight;
+  document.documentElement.style.setProperty('--game-viewport', Math.floor(height) + 'px');
+}
+window.addEventListener('resize', syncGameViewport);
+window.visualViewport?.addEventListener('resize', syncGameViewport);
+syncGameViewport();
+
 function setupGameNav() {
   let nav = $('gameNav');
   if (!nav) {
@@ -165,12 +174,12 @@ function renderQuestion() {
   $('quizPanel').innerHTML = `
     <div class="quiz-top"><span class="question-counter">${esc(tr('questionCount', { current: state.session.count + 1, total: ROUND_LENGTH }))}</span><span class="question-points">${esc(tr('questionPoints', { points: maxPoints }))}</span></div>
     <div class="progress-track" role="progressbar" aria-label="${esc(tr('sessionLabel', { n: ROUND_LENGTH }))}" aria-valuemin="0" aria-valuemax="${ROUND_LENGTH}" aria-valuenow="${state.session.count}"><div class="progress-fill" style="width:${percent}%"></div></div>
-    <div class="question-meta"><span class="category-tag">${esc(tr(`categories.${q.category}`))}</span><span class="difficulty-tag">${esc(tr('difficulty', { n: q.difficulty }))}</span></div>
+    <div class="game-question-body"><div class="question-meta"><span class="category-tag">${esc(tr(`categories.${q.category}`))}</span><span class="difficulty-tag">${esc(tr('difficulty', { n: q.difficulty }))}</span></div>
     <div class="game-mascot" id="gameMascot" aria-hidden="true">📖</div><div class="question-title-row"><h3 class="question-heading" tabindex="-1" id="questionHeading">${esc(q.prompt)}</h3>${canSpeak() ? `<button type="button" class="listen-button" id="speakQuestion" aria-label="${esc(tr('listenQuestion'))}" title="${esc(tr('listenQuestion'))}">🔊 <span>${esc(tr('listenQuestion'))}</span></button>` : ''}</div>
     <p class="question-help">${esc(tr(`${q.type}Hint`))}</p>
     ${q.hint ? `<p class="question-clue"><span aria-hidden="true">💡</span> ${esc(q.hint)}</p>` : ''}
     ${inputHTML(q)}
-    <div id="feedbackMount" aria-live="polite"></div>
+    <div id="feedbackMount" aria-live="polite"></div></div>
     <div class="quiz-actions"><button id="checkAnswer" class="primary-button" type="button" disabled>${esc(tr('check'))} <span aria-hidden="true">↗</span></button><button id="nextAnswer" class="primary-button" type="button" hidden>${esc(tr('next'))}</button></div>`;
 
   $('speakQuestion')?.addEventListener('click', () => speak(q.prompt));
@@ -282,6 +291,13 @@ function submitAnswer() {
   $('nextAnswer').hidden = false;
   $('nextAnswer').textContent = tr(state.session.count >= ROUND_LENGTH ? 'finish' : 'next');
   announce(tr(correct ? 'correctTitle' : 'wrongTitle'));
+  if (window.matchMedia('(max-width:800px)').matches) {
+    // Replace the answered exercise with its explanation rather than stacking two screens.
+    const body = $('quizPanel').querySelector('.game-question-body');
+    const feedback = $('feedbackMount');
+    [...body.children].forEach(child => { if(child !== feedback && child.id !== 'gameMascot') child.hidden = true; });
+    body.scrollTop = 0;
+  }
 }
 
 function showSummary() {
