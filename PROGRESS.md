@@ -20,7 +20,7 @@ Branch: feat/social-login-leaderboard. No production merge requested.
 - [ ] Run current CI and syntax checks, then test migrations and publisher in disposable Supabase.
 - [ ] Verify non-admin and anonymous access denials, concurrent publishing, immutable snapshots, ranked/public overlap and ownership.
 - [ ] Configure OAuth providers, including verifying X SDK support; test all callbacks. Add /admin/ redirect URL.
-- [ ] Create privacy notice, review parental authorization and data retention before production.
+- [ ] Replace the bilingual privacy information draft with a complete privacy notice; review parental authorization and data retention before production.
 - [ ] Test admin UI on desktop/mobile and cache fallback/refresh on real browser; admin interface currently English, questions and category labels support RO/EN.
 - [ ] Publish bundled practice banks; create separate private ranked content. Never commit ranked exports.
 - [ ] Review online round state and error handling; validate scoring, replay protection, account deletion, leaderboard and accessibility.
@@ -29,3 +29,8 @@ Branch: feat/social-login-leaderboard. No production merge requested.
 
 ## Handoff rules
 Update this file after every feature. Record actual test commands/results, PR/commit and blockers. Preserve old question JSON format. Category registry is separate; create referenced categories before importing a pack. Category names refresh at the next manifest check. Do not delete category IDs referenced by history. Public snapshots contain answers only for practice. Ranked content is never published or cached publicly.
+
+## Online feature implementation update — 2026-12-09
+- Implemented online profile selection, server-issued questions, adaptive server-side scoring, answer replay handling, weekly/monthly/all-time leaderboards, activity summary, profile export/deletion and account deletion. Added Facebook and X alongside Google, Apple and Microsoft. Pinned Supabase JS 2.120.0 (published release); OAuth callbacks not yet tested.
+- Added preliminary bilingual privacy information, setup instructions and online static/unit tests. Existing question admin and practice publication work is also on this branch.
+- Validation still required: CI, disposable database migrations/authorization tests, live OAuth, mobile UI and privacy/retention review. Supabase configuration deliberately blank. No production service or private ranked content provisioned.

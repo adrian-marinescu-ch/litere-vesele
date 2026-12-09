@@ -32,7 +32,7 @@ Use the provider callback shown in Supabase Authentication > Sign In / Providers
 | [Facebook](https://supabase.com/docs/guides/auth/social-sign-in/auth-facebook) | facebook | Meta developer app, Facebook Login, callback, public_profile/email permissions, test roles and public launch requirements. |
 | [X](https://supabase.com/docs/guides/auth/social-sign-in/auth-twitter) | x | X developer app, OAuth 2.0 client ID/secret, callback and email access. Do not select legacy Twitter OAuth 1.0a. |
 
-The browser SDK is pinned to 2.49.4; verify X OAuth 2.0 support and upgrade to a verified published SDK version if required and loaded only when opening online features. Test the actual CDN import and all OAuth flows in a disposable project; avoid broad redirect patterns in production. Provider approval, developer membership and verification requirements may apply. Publish a final privacy notice and deletion instructions before public provider review.
+The browser SDK is pinned to 2.49.4; verify X OAuth 2.0 support and upgrade to a verified published SDK version if required and loaded only when opening online features. Test the actual CDN import and all OAuth flows in a disposable project; avoid broad redirect patterns in production. Provider approval, developer membership and verification requirements may apply. Publish a final privacy notice, terms of service and deletion instructions before public provider review. X uses provider ID `x` in the JavaScript SDK (see the linked Supabase guide).
 
 ## Pilot limits and tests
 

@@ -6,7 +6,7 @@ let client, pendingClient, activeProfile=null, guestHandler=null;
 export const onlineEnabled=Boolean(onlineConfig.url && onlineConfig.publishableKey);
 export async function getClient(){
  if(!onlineEnabled) throw Error('NOT_CONFIGURED');
- if(!pendingClient) pendingClient=import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/+esm').then(({createClient})=>{
+ if(!pendingClient) pendingClient=import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/+esm').then(({createClient})=>{
   client=createClient(onlineConfig.url,onlineConfig.publishableKey,{auth:{flowType:'pkce',persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
   client.auth.onAuthStateChange((event)=>{if(event==='SIGNED_OUT'&&activeProfile){clearProfile();queueMicrotask(()=>guestHandler?.());}});
   return client;
