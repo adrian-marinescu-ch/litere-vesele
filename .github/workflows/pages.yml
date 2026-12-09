@@ -17,7 +17,9 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Test learning engine and question packs
+      - name: Strict database and identity type checks
+        run: npm run typecheck
+      - name: Test learning engine, database contracts and question packs
         run: npm test
 
   deploy:
