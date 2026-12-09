@@ -4,7 +4,7 @@ const names={google:'Google',apple:'Apple',azure:'Microsoft',facebook:'Facebook'
 const avatars={fox:'🦊',owl:'🦉',panda:'🐼',cat:'🐱',dragon:'🐉',rabbit:'🐰'};
 let client, pendingClient, activeProfile=null;
 export const onlineEnabled=Boolean(onlineConfig.url && onlineConfig.publishableKey);
-async function getClient(){
+export async function getClient(){
  if(!onlineEnabled) throw Error('NOT_CONFIGURED');
  if(!pendingClient) pendingClient=import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/+esm').then(({createClient})=>{
   client=createClient(onlineConfig.url,onlineConfig.publishableKey,{auth:{flowType:'pkce',persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
@@ -58,6 +58,7 @@ export function setupOnline({language,translate,onPlay,onGuest}){
     });
    }return;
   }
+  if(await rpc('is_question_admin').catch(()=>false)){const link=node('a',language()==='ro'?'⚙ Administrare întrebări':'⚙ Question administration');link.href=new URL('../../admin/',import.meta.url);}
   node('h3',t('profiles'));const profiles=await rpc('profiles');
   if(!profiles.length)node('p',t('noProfiles'));
   for(const p of profiles){
