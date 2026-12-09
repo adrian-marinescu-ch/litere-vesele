@@ -39,3 +39,7 @@ The browser SDK is pinned to 2.49.4; verify X OAuth 2.0 support and upgrade to a
 Online XP is independent of local XP. An adult can manage up to five generated profiles; all are private by default. Per language/profile, the first 30 daily answers can earn ranked XP when opted in, with a 120 online answer cap per UTC day. Weekly rankings use Monday UTC; monthly rankings use calendar months UTC. Guest practice remains unlimited. These are pilot defaults, not immutable policy. Private question banks must be authored and imported separately; a minimum of 10 questions per language is required, with broader coverage recommended.
 
 Before release, run npm test, apply the migrations in order to a disposable Supabase environment, and verify login/callbacks, ownership boundaries, idempotent submissions, points and assisted penalties, daily limits, period boundaries, opt-out, profile/account deletion, mobile rendering and export. No production service has been provisioned by this branch.
+
+## Account linking and database change control
+
+Enable manual identity linking in Supabase Auth settings to use the account screen's Link provider actions. Supabase handles eligible automatic linking by verified email. See [identity linking](IDENTITY.md) for flows, conflict handling and acceptance tests. No application-level email lookup/merge is implemented. Read [database infrastructure](DATABASE.md) before changing any migration or RPC. Run npm test and npm run typecheck; verify migrations and typed JSON contracts in a disposable project before enabling online play.
