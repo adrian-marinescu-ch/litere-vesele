@@ -1,3 +1,4 @@
+import { setupOnline, rpc, profile, clearProfile } from './online.js';
 import { ROUND_LENGTH, applyResult, awardRoundBadge, correctAnswerText, freshProgress, getPoints, isCorrect, selectQuestion, shuffledTiles, validatePack } from './engine.js';
 import { loadLanguage, translate } from './i18n.js';
 import { loadProgress, loadSettings, resetProgress, saveProgress, saveSettings } from './storage.js';
@@ -110,6 +111,7 @@ function renderStaticCopy() {
   $('languageSelect').setAttribute('aria-label', tr('languageLabel'));
   setText('sessionLabel', tr('sessionLabel', { n: ROUND_LENGTH }));
   setupGameNav();
+  setupOnline({language:()=>state.language,translate:tr,onPlay:async()=>{freshSession();},onGuest:async()=>{state.progress=loadProgress(state.language);renderStats();freshSession();}});
 }
 
 function renderStats() {
@@ -132,11 +134,22 @@ function renderStats() {
 }
 
 function freshSession() {
+  state.onlineSession=null;
   state.session = { count: 0, correct: 0, xp: 0, seen: [], lastId: null };
   nextQuestion();
 }
 
-function nextQuestion() {
+async function nextQuestion() {
+  if(profile()) {
+    const p=profile(), lang=state.language;
+    try {
+      const d=await rpc('next',{p_profile:p.id,p_language:lang,p_session:state.onlineSession??null});
+      if(profile()?.id!==p.id || state.language!==lang)return;
+      state.onlineSession=d.session;state.onlineNumber=d.number;state.onlineAssisted=d.assisted;state.progress=d.progress;state.session.count=d.count;state.session.correct=d.correct;state.session.xp=d.xp;renderStats();
+      if(d.finished){showSummary();return;}
+      state.question=d.question;state.answer=d.question.type==='multiple'?[]:'';state.locked=false;state.tileMode=false;state.tiles=[];state.tileOrder=[];state.optionOrder=shuffledOptions(d.question.options);renderQuestion();return;
+    } catch(e){onlineFailure(e);return;}
+  }
   stopSpeaking();
   const q = selectQuestion(state.pack.questions, state.progress.level, state.session.seen, state.session.lastId);
   if (!q) { showError(new Error('No questions found')); return; }
@@ -149,6 +162,9 @@ function nextQuestion() {
   renderQuestion();
 }
 
+function onlineFailure(e){
+  const panel=$('quizPanel');panel.replaceChildren();const msg=document.createElement('p');msg.textContent=tr('online.'+(['BANK_NOT_READY','DAILY_LIMIT','SESSION_EXPIRED','AUTH_REQUIRED'].includes(e.message)?e.message:'error'));panel.append(msg);const b=document.createElement('button');b.className='primary-button';b.textContent=tr('online.guest');b.onclick=()=>{clearProfile();state.progress=loadProgress(state.language);renderStats();freshSession();};panel.append(b);
+}
 function inputHTML(q) {
   if (q.type === 'single' || q.type === 'multiple') {
     const inputType = q.type === 'single' ? 'radio' : 'checkbox';
@@ -169,7 +185,7 @@ function inputHTML(q) {
 
 function renderQuestion() {
   const q = state.question;
-  const maxPoints = getPoints(q, state.progress.streak, q.type === 'spelling' && state.tileMode);
+  const maxPoints = getPoints(q, state.progress.streak, q.type === 'spelling' && (state.tileMode || state.onlineAssisted));
   const percent = (state.session.count / ROUND_LENGTH) * 100;
   $('quizPanel').innerHTML = `
     <div class="quiz-top"><span class="question-counter">${esc(tr('questionCount', { current: state.session.count + 1, total: ROUND_LENGTH }))}</span><span class="question-points">${esc(tr('questionPoints', { points: maxPoints }))}</span></div>
@@ -186,11 +202,11 @@ function renderQuestion() {
 
   if (q.type === 'spelling') {
     $('spellingInput').addEventListener('input', (e) => { state.answer = e.target.value; updateCheckAvailability(); });
-    $('tileModeCheckbox').addEventListener('change', (e) => {
+    $('tileModeCheckbox').addEventListener('change', async (e) => {
       state.tileMode = e.target.checked;
       saveSettings({ tileMode: state.tileMode });
       state.answer = '';
-      state.tiles = shuffledTiles(q.answer);
+      if(profile() && state.tileMode){try{const p=profile();const tiles=await rpc('assist',{p_profile:p.id,p_session:state.onlineSession,p_number:state.onlineNumber});if(profile()?.id!==p.id || state.question!==q)return;state.onlineAssisted=true;state.tiles=tiles.map((letter,index)=>({letter,index,used:false}));}catch(e){onlineFailure(e);return;}}else state.tiles = shuffledTiles(q.answer ?? '');
       state.tileOrder = [];
       renderQuestion();
     });
@@ -248,22 +264,24 @@ function updateCheckAvailability() {
   $('checkAnswer').disabled = state.locked || (Array.isArray(state.answer) ? state.answer.length === 0 : !String(state.answer).trim());
 }
 
-function submitAnswer() {
+async function submitAnswer() {
   if (state.locked || $('checkAnswer').disabled) return;
   const q = state.question;
-  const correct = isCorrect(q, state.answer);
+  const p=profile();let verified=null;
+  if(p){state.locked=true;$('checkAnswer').disabled=true;try{verified=await rpc('submit',{p_profile:p.id,p_session:state.onlineSession,p_number:state.onlineNumber,p_question:q.id,p_answer:state.answer});if(profile()?.id!==p.id || state.question!==q)return;}catch(e){state.locked=false;updateCheckAvailability();announce(tr('online.error'));return;}}
+  const correct = verified ? verified.correct : isCorrect(q, state.answer);
   const assisted = q.type === 'spelling' && state.tileMode;
-  const points = correct ? getPoints(q, state.progress.streak, assisted) : 0;
+  const points = verified ? verified.points : correct ? getPoints(q, state.progress.streak, assisted) : 0;
   const previousLevel = state.progress.level;
   const previousBadges = state.progress.badges.length;
-  state.progress = applyResult(state.progress, { correct, points });
+  state.progress = verified ? verified.progress : applyResult(state.progress, { correct, points });
   state.session.count += 1;
   state.session.correct += Number(correct);
   state.session.xp += points;
   state.session.seen.push(q.id);
   state.session.lastId = q.id;
   state.locked = true;
-  saveProgress(state.language, state.progress);
+  if(!profile()) saveProgress(state.language, state.progress);
   renderStats();
 
   const mascot=$('gameMascot');
@@ -274,7 +292,8 @@ function submitAnswer() {
   if(correct){celebrate();pulse('xpValue');pulse('streakValue');}
   if(state.progress.level!==previousLevel)pulse('levelValue');
   if(state.progress.badges.length>previousBadges)pulse('badges');
-  const answer = correctAnswerText(q);
+  const answer = verified ? verified.answer : correctAnswerText(q);
+  if(verified)q.explanation=verified.explanation;
   const mainFeedback = correct ? esc(tr('earned', { n: points })) : `<strong>${esc(tr('correctLabel', { answer }))}</strong>`;
   $('feedbackMount').innerHTML = `<div class="feedback ${correct ? 'success' : 'retry'}">
     <div class="feedback-title"><span aria-hidden="true">${correct ? '🌟' : '💡'}</span>${esc(tr(correct ? 'correctTitle' : 'wrongTitle'))}</div>
@@ -302,8 +321,7 @@ function submitAnswer() {
 
 function showSummary() {
   stopSpeaking();
-  state.progress = awardRoundBadge(state.progress, state.session);
-  saveProgress(state.language, state.progress);
+  if(!profile()){state.progress = awardRoundBadge(state.progress, state.session);saveProgress(state.language, state.progress);}
   renderStats();
   const s = state.session;
   const perfectish = s.correct >= 8;
@@ -351,6 +369,7 @@ async function switchLanguage(code) {
 $('languageSelect').addEventListener('change', (event) => switchLanguage(event.target.value));
 $('resetButton').addEventListener('click', () => {
   if (!state.ui || !window.confirm(tr('resetConfirm'))) return;
+  if(profile()){clearProfile();}
   resetProgress(state.language);
   state.progress = freshProgress();
   renderStats();
