@@ -1,6 +1,6 @@
 # Litere Vesele · Happy Letters
 
-A fully static, multilingual, adaptive spelling and grammar quiz designed for children and families. Deploy directly on **GitHub Pages**. No backend, subscriptions, cookies, analytics, accounts, or external runtime dependencies.
+A multilingual, adaptive spelling and grammar quiz designed for children and families. The frontend is hosted on **GitHub Pages**. Guest play works without a backend; optional online play uses Supabase for adult sign-in, child profiles, progress and verified rankings.
 
 ## What the first version includes
 
@@ -12,7 +12,7 @@ A fully static, multilingual, adaptive spelling and grammar quiz designed for ch
 - 10-question rounds, XP, streaks, progress, and 5 unlockable badges; no time pressure.
 - Optional browser-based read-aloud for questions/explanations (availability and voice quality depend on the device; it does not assess pronunciation).
 - Responsive mobile and desktop layout, keyboard access, semantic controls, and `prefers-reduced-motion` support.
-- Per-language local progress using `localStorage`; no user information is sent to a server.
+- Per-language guest progress using `localStorage`; no guest scores are uploaded. Optional online mode stores separate progress in the authenticated adult account.
 
 > **Educational scope:** This first release teaches spelling, orthography, and written grammar. Spoken language and pronunciation require a separate audio/speech stage; text exercises by themselves do not evaluate speaking ability.
 
@@ -117,12 +117,16 @@ The **engine, scoring, progress, hint mode, and adaptive difficulty are shared**
 
 ### Privacy and accessibility
 
-There is no sign-in, external analytics, profile identifier, third-party CSS/font, or server in version 1. Browser `localStorage` is used strictly for language preferences and game progress. Children can erase their local progress using **Reset**. There is no timer, and colorful effects respect reduced-motion preferences. We recommend educator review for learning outcomes and broader device/assistive-technology testing before a public school rollout.
+Guest mode does not require sign-in. Optional online mode loads the pinned Supabase browser SDK and uses a separate authenticated account. There is no advertising or behavioral advertising tracking. Browser `localStorage` is used strictly for language preferences and game progress. Children can erase their local progress using **Reset**. There is no timer, and colorful effects respect reduced-motion preferences. We recommend educator review for learning outcomes and broader device/assistive-technology testing before a public school rollout.
 
-## Later leaderboard
+## Optional online play
 
-See [docs/ROADMAP.md](docs/ROADMAP.md). A *real, cross-user* leaderboard cannot be implemented securely with GitHub Pages alone: it requires a hosted service/database with server-side score verification, abuse controls, and strong child privacy protections. The current version deliberately shows no fake rankings and collects no personal identifiers.
+Google, Apple, Microsoft, Facebook and X login options, parent-managed pseudonymous profiles, activity summaries, and optional language-specific weekly/monthly/all-time rankings. Supabase issues private questions and validates scores; guest XP is not promoted into rankings. Online play is disabled until configuration is provided. See [online setup](docs/ONLINE_SETUP.md) and [progress](PROGRESS.md) for deployment steps and verification status. The privacy notice is preliminary and must be completed before public launch.
 
 ## License and content
 
 This MVP is offered as source code for adaptation. Before redistributing publicly, add a license appropriate for the owner and perform editorial review of the questions with a Romanian-language educator.
+
+## Database contracts and account linking
+
+Read [database infrastructure](docs/DATABASE.md) and [identity linking](docs/IDENTITY.md) before modifying online features. Recorded migrations are append-only and public RPCs are versioned contracts. Run `npm test` and `npm run typecheck` (pinned development-only TypeScript). Guest play still needs no build or runtime dependency. See [PROGRESS.md](PROGRESS.md) for strict-typing and live verification gaps.
