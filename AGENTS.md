@@ -2,7 +2,7 @@
 
 ## Start here
 
-Read this file and [PROGRESS.md](PROGRESS.md) before changing anything. They are the canonical handoff for Codex, ChatGPT, Claude, Copilot and other coding agents. Inspect the checked-out branch, Git history, open PRs and relevant files; documentation describes intent and the last verified state, not proof that a feature works. If instructions conflict with the actual code or the owner's latest request, surface the discrepancy and follow the current request.
+Read this file and [PROGRESS.md](PROGRESS.md) before changing anything. Before working with data, authentication, scores or backend interfaces, also read [database infrastructure](docs/DATABASE.md) and [account identity](docs/IDENTITY.md). They are the canonical handoff for Codex, ChatGPT, Claude, Copilot and other coding agents. Inspect the checked-out branch, Git history, open PRs and relevant files; documentation describes intent and the last verified state, not proof that a feature works. If instructions conflict with the actual code or the owner's latest request, surface the discrepancy and follow the current request.
 
 Repository: `adrian-marinescu-ch/litere-vesele`. Default branch: `main`. Public frontend: https://adrian-marinescu-ch.github.io/litere-vesele/. The in-progress online feature branch is `feat/social-login-leaderboard` (see PROGRESS.md; recheck whether merged before branching). Do not duplicate its work or accidentally merge incomplete features.
 
@@ -70,3 +70,9 @@ Practice delivery: database is source of truth; publish validated immutable prac
 4. Update PROGRESS.md in the same change: date, branch/PR, feature state, verification evidence (commands/results/links), outstanding blockers, next action. Update README/ROADMAP when the product/architecture changes. Report untested features and external setup honestly. Do not mark planned or branch-only work as shipped.
 
 Maintain this file as durable engineering guidance; put transient status in PROGRESS.md, not here. Keep changes proportionate to the request.
+
+## Mandatory database compatibility and strict types
+
+- Treat [docs/DATABASE.md](docs/DATABASE.md), [types/database-contracts.ts](types/database-contracts.ts) and [contracts/database-baseline.json](contracts/database-baseline.json) as reviewed contracts. Append migrations only; never modify recorded migrations. Use expand/migrate/contract and new RPC versions for incompatible changes. Preserve existing sessions, data, Auth UUIDs, storage revisions, API fields, RLS/grants and JSON shapes. Update documentation, types, runtime validators and tests in each DB change.
+- Auth identities belong to Supabase-managed auth.users.id; never create a second app user per provider or match/merge accounts on email in application code. Use verified-email linking or authenticated linkIdentity; conflicts must fail safely. No automated account merges.
+- All new code must use strict TypeScript or fully checked JSDoc; no any or unchecked assertions, validate unknown input and JSON/RPC data at runtime, distinguish optional/null and safe integer ranges. Run npm test and npm run typecheck. Existing legacy JS and live DB contracts are not fully verified; expand strict checking when modifying boundaries, and do not release online until typed validation and DB integration tests pass.
