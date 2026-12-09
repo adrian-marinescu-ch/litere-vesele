@@ -134,6 +134,15 @@
     "assisted": "Asistența reduce punctajul acestei întrebări, chiar dacă revii la tastare.",
     "onlineNote": "Progres salvat în contul adultului. Clasamentul este opțional.",
     "loginRequired": "Autentifică-te ca adult pentru a accesa clasamentul.",
-    "deleted": "Datele au fost șterse."
+    "deleted": "Datele au fost șterse.",
+    "existingAccountHint": "Ai deja un cont? Dacă noul furnizor folosește o adresă diferită sau ascunsă, conectează-te mai întâi prin metoda inițială.",
+    "linkedAccounts": "Metode de autentificare asociate",
+    "linkExplanation": "Asociază o altă metodă de autentificare aceluiași cont. Profilurile și scorurile rămân împreună. Furnizorii cu aceeași adresă de e-mail verificată pot fi asociați automat.",
+    "linked": "Asociat",
+    "linkProvider": "Asociază",
+    "confirmLink": "Asociezi această metodă de autentificare contului de adult existent? Folosește doar un cont pe care îl controlezi.",
+    "identityConflict": "Această metodă poate aparține deja unui cont. Conturile și datele jucătorilor nu au fost combinate. Folosește metoda inițială sau contactează echipa de suport.",
+    "linkDisabled": "Asocierea manuală nu este activată. Folosește metoda de autentificare existentă.",
+    "linkFailed": "Metoda de autentificare nu a putut fi verificată sau asociată. Nu s-a încercat combinarea automată a conturilor."
   }
 }

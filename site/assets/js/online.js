@@ -1,14 +1,15 @@
 import { onlineConfig } from './online-config.js';
+import { providerNames, linkedProviders, oauthOptions, identityErrorKey, oauthCallbackError } from './identity.js';
 
-const names={google:'Google',apple:'Apple',azure:'Microsoft',facebook:'Facebook',x:'X'};
+const names=providerNames;
 const avatars={fox:'🦊',owl:'🦉',panda:'🐼',cat:'🐱',dragon:'🐉',rabbit:'🐰'};
-let client, pendingClient, activeProfile=null, guestHandler=null;
+let client, pendingClient, activeProfile=null, activeOwnerId=null, guestHandler=null;
 export const onlineEnabled=Boolean(onlineConfig.url && onlineConfig.publishableKey);
 export async function getClient(){
  if(!onlineEnabled) throw Error('NOT_CONFIGURED');
  if(!pendingClient) pendingClient=import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/+esm').then(({createClient})=>{
   client=createClient(onlineConfig.url,onlineConfig.publishableKey,{auth:{flowType:'pkce',persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
-  client.auth.onAuthStateChange((event)=>{if(event==='SIGNED_OUT'&&activeProfile){clearProfile();queueMicrotask(()=>guestHandler?.());}});
+  client.auth.onAuthStateChange((event,session)=>{if(activeProfile&&(event==='SIGNED_OUT'||session?.user.id!==activeOwnerId)){clearProfile();queueMicrotask(()=>guestHandler?.());}});
   return client;
  }).catch(e=>{pendingClient=null;throw e;});
  return pendingClient;
@@ -18,7 +19,7 @@ export async function rpc(name,args={}){
  if(error) throw error;return data;
 }
 export function profile(){return activeProfile;}
-export function clearProfile(){activeProfile=null;}
+export function clearProfile(){activeProfile=null;activeOwnerId=null;}
 export function setupOnline({language,translate,onPlay,onGuest}){
  guestHandler=onGuest;
  const t=k=>translate('online.'+k);
@@ -55,18 +56,38 @@ export function setupOnline({language,translate,onPlay,onGuest}){
    const privacy=node('a',t('privacy'));privacy.href=new URL('../../privacy.html',import.meta.url);privacy.target='_blank';privacy.rel='noopener';
    for(const provider of onlineConfig.providers){
     action(t('login')+' '+names[provider],async()=>{
-     const redirect=new URL('../../',import.meta.url);redirect.searchParams.set('lang',language());
-     const {error}=await c.auth.signInWithOAuth({provider,options:{redirectTo:redirect.href,...(provider==='azure'?{scopes:'email'}:{})}});if(error)throw error;
+     const options=oauthOptions(new URL('../../',import.meta.url),language(),provider);
+     const {error}=await c.auth.signInWithOAuth({provider,options});if(error)throw error;
     });
-   }return;
+   }node('p',t('existingAccountHint'));return;
   }
+  // Auth owns identity resolution. Never query, compare or merge users by email.
+  const identities=node('section',null);identities.className='online-profile';
+  node('h3',t('linkedAccounts'),identities);
+  node('p',t('linkExplanation'),identities);
+  try{
+   const {data:identityData,error:identityError}=await c.auth.getUserIdentities();
+   if(identityError)throw identityError;
+   const linked=linkedProviders(identityData.identities);
+   for(const provider of onlineConfig.providers){
+    if(linked.has(provider)){node('p','✓ '+names[provider]+' — '+t('linked'),identities);continue;}
+    action(t('linkProvider')+' '+names[provider],async()=>{
+     if(!confirm(t('confirmLink')))return;
+     try{
+      const options=oauthOptions(new URL('../../',import.meta.url),language(),provider);
+      const {error}=await c.auth.linkIdentity({provider,options});
+      if(error)throw error;
+     }catch(e){status.textContent=t(identityErrorKey(e));}
+    },identities);
+   }
+  }catch(e){node('p',t(identityErrorKey(e)),identities);}
   if(await rpc('is_question_admin').catch(()=>false)){const link=node('a',language()==='ro'?'⚙ Administrare întrebări':'⚙ Question administration');link.href=new URL('../../admin/',import.meta.url);}
   node('h3',t('profiles'));const profiles=await rpc('profiles');
   if(!profiles.length)node('p',t('noProfiles'));
   for(const p of profiles){
    const card=node('section',null);card.className='online-profile';
    node('strong',avatars[p.avatar]+' '+p.nickname,card);
-   action(t('play'),async()=>{activeProfile=p;await onPlay(p);dialog.close();},card);
+   action(t('play'),async()=>{activeProfile=p;activeOwnerId=data.session.user.id;await onPlay(p);dialog.close();},card);
    action(t('activity'),async()=>activity(p),card);
    const label=node('label',null,card);const check=node('input',null,label);check.type='checkbox';check.checked=p.visible;label.append(' '+t('visibility'));
    check.onchange=async()=>{check.disabled=true;try{await rpc('visibility',{p_profile:p.id,p_visible:check.checked});}catch{check.checked=!check.checked;status.textContent=t('error');}finally{check.disabled=false;}};
@@ -103,5 +124,18 @@ export function setupOnline({language,translate,onPlay,onGuest}){
  function open(fn){fn().catch(()=>{if(status)status.textContent=t('error');});}
  button.onclick=()=>open(account);rank.onclick=()=>open(()=>leaderboard('weekly'));
  // Process OAuth callback even if the user has not reopened the account panel.
- if(onlineEnabled && new URLSearchParams(location.search).has('code'))open(account);
+ const callbackUrl=new URL(location.href);
+ const callbackError=oauthCallbackError(callbackUrl);
+ if(onlineEnabled&&(callbackUrl.searchParams.has('code')||callbackError)){
+  open(async()=>{
+   await account();
+   if(callbackError){
+    status.textContent=t(identityErrorKey({code:callbackError}));
+    const clean=new URL(location.href);
+    for(const key of ['error','error_code','error_description'])clean.searchParams.delete(key);
+    if(oauthCallbackError(new URL(location.origin+location.pathname+clean.hash)))clean.hash='';
+    history.replaceState(null,'',clean);
+   }
+  });
+ }
 }

@@ -134,6 +134,15 @@
     "assisted": "Help reduces points for this question, even if you switch back to typing.",
     "onlineNote": "Progress is saved in the adult's account. Leaderboard participation is optional.",
     "loginRequired": "Sign in as an adult to see the leaderboard.",
-    "deleted": "Data deleted."
+    "deleted": "Data deleted.",
+    "existingAccountHint": "Already have an account? Use your original sign-in method first if the new provider uses a different or hidden email.",
+    "linkedAccounts": "Linked sign-in methods",
+    "linkExplanation": "Connect another sign-in method to this account. Your player profiles and scores stay together. Providers using the same verified email may be linked automatically.",
+    "linked": "Linked",
+    "linkProvider": "Link",
+    "confirmLink": "Link this sign-in method to your existing adult account? Only connect an account you control.",
+    "identityConflict": "This sign-in method may already belong to an account. No accounts or player data were merged. Sign in with your original method or contact support.",
+    "linkDisabled": "Manual linking is not enabled. Use your existing sign-in method.",
+    "linkFailed": "Could not check or link the sign-in method. No automatic account merge was attempted."
   }
 }
