@@ -111,10 +111,13 @@ function renderStaticCopy() {
   $('languageSelect').setAttribute('aria-label', tr('languageLabel'));
   setText('sessionLabel', tr('sessionLabel', { n: ROUND_LENGTH }));
   setupGameNav();
-  setupOnline({language:()=>state.language,translate:tr,onPlay:async()=>{freshSession();},onGuest:async()=>{state.progress=loadProgress(state.language);renderStats();freshSession();}});
+  setupOnline({language:()=>state.language,translate:tr,onPlay:async()=>{state.progress=freshProgress();renderStats();await freshSession();},onGuest:async()=>{state.progress=loadProgress(state.language);renderStats();await freshSession();}});
 }
 
 function renderStats() {
+  setText('privacyNote',profile()?tr('online.onlineNote'):tr('privacyNote'));
+  setText('footerNoTracking',state.language==='ro'?'Fără publicitate • Fără urmărire publicitară':'No ads • No advertising trackers');
+  $('resetButton').hidden=Boolean(profile());
   const p = state.progress;
   $('xpValue').innerHTML = `${p.xp.toLocaleString(state.language)} <small>XP</small>`;
   $('levelValue').innerHTML = `${p.level} <small>/ 5</small>`;
@@ -135,20 +138,27 @@ function renderStats() {
 
 function freshSession() {
   state.onlineSession=null;
+  state.onlineAssisted=false;
+  state.question=null;
+  state.locked=true;
+  state.tileMode=Boolean(loadSettings().tileMode);
   state.session = { count: 0, correct: 0, xp: 0, seen: [], lastId: null };
-  nextQuestion();
+  return nextQuestion();
 }
 
 async function nextQuestion() {
+  stopSpeaking();
   if(profile()) {
-    const p=profile(), lang=state.language;
+    const p=profile(), lang=state.language, session=state.session;
+    state.locked=true;state.question=null;
+    $('quizPanel').innerHTML='<p role="status">'+esc(tr('online.loading'))+'</p>';
     try {
       const d=await rpc('next',{p_profile:p.id,p_language:lang,p_session:state.onlineSession??null});
-      if(profile()?.id!==p.id || state.language!==lang)return;
+      if(profile()?.id!==p.id || state.language!==lang || state.session!==session)return;
       state.onlineSession=d.session;state.onlineNumber=d.number;state.onlineAssisted=d.assisted;state.progress=d.progress;state.session.count=d.count;state.session.correct=d.correct;state.session.xp=d.xp;renderStats();
       if(d.finished){showSummary();return;}
       state.question=d.question;state.answer=d.question.type==='multiple'?[]:'';state.locked=false;state.tileMode=false;state.tiles=[];state.tileOrder=[];state.optionOrder=shuffledOptions(d.question.options);renderQuestion();return;
-    } catch(e){onlineFailure(e);return;}
+    } catch(e){if(profile()?.id===p.id && state.language===lang && state.session===session)onlineFailure(e);return;}
   }
   stopSpeaking();
   const q = selectQuestion(state.pack.questions, state.progress.level, state.session.seen, state.session.lastId);
@@ -188,7 +198,7 @@ function renderQuestion() {
   const maxPoints = getPoints(q, state.progress.streak, q.type === 'spelling' && (state.tileMode || state.onlineAssisted));
   const percent = (state.session.count / ROUND_LENGTH) * 100;
   $('quizPanel').innerHTML = `
-    <div class="quiz-top"><span class="question-counter">${esc(tr('questionCount', { current: state.session.count + 1, total: ROUND_LENGTH }))}</span><span class="question-points">${esc(tr('questionPoints', { points: maxPoints }))}</span></div>
+    <div class="quiz-top"><span class="question-counter">${profile()?`<span class="online-mode">${esc(tr("online.online"))} · </span>`:""}${esc(tr('questionCount', { current: state.session.count + 1, total: ROUND_LENGTH }))}</span><span class="question-points">${esc(tr('questionPoints', { points: maxPoints }))}</span></div>
     <div class="progress-track" role="progressbar" aria-label="${esc(tr('sessionLabel', { n: ROUND_LENGTH }))}" aria-valuemin="0" aria-valuemax="${ROUND_LENGTH}" aria-valuenow="${state.session.count}"><div class="progress-fill" style="width:${percent}%"></div></div>
     <div class="game-question-body"><div class="question-meta"><span class="category-tag">${esc(tr(`categories.${q.category}`))}</span><span class="difficulty-tag">${esc(tr('difficulty', { n: q.difficulty }))}</span></div>
     <div class="game-mascot" id="gameMascot" aria-hidden="true">📖</div><div class="question-title-row"><h3 class="question-heading" tabindex="-1" id="questionHeading">${esc(q.prompt)}</h3>${canSpeak() ? `<button type="button" class="listen-button" id="speakQuestion" aria-label="${esc(tr('listenQuestion'))}" title="${esc(tr('listenQuestion'))}">🔊 <span>${esc(tr('listenQuestion'))}</span></button>` : ''}</div>
@@ -206,7 +216,7 @@ function renderQuestion() {
       state.tileMode = e.target.checked;
       saveSettings({ tileMode: state.tileMode });
       state.answer = '';
-      if(profile() && state.tileMode){try{const p=profile();const tiles=await rpc('assist',{p_profile:p.id,p_session:state.onlineSession,p_number:state.onlineNumber});if(profile()?.id!==p.id || state.question!==q)return;state.onlineAssisted=true;state.tiles=tiles.map((letter,index)=>({letter,index,used:false}));}catch(e){onlineFailure(e);return;}}else state.tiles = shuffledTiles(q.answer ?? '');
+      if(profile() && state.tileMode){state.locked=true;e.target.disabled=true;$('spellingInput').disabled=true;updateCheckAvailability();try{const p=profile();const tiles=await rpc('assist',{p_profile:p.id,p_session:state.onlineSession,p_number:state.onlineNumber});if(profile()?.id!==p.id || state.question!==q)return;state.onlineAssisted=true;state.locked=false;state.tiles=tiles.map((letter,index)=>({letter,index,used:false}));}catch(e){if(state.question===q)onlineFailure(e);return;}}else state.tiles = shuffledTiles(q.answer ?? '');
       state.tileOrder = [];
       renderQuestion();
     });
@@ -268,16 +278,16 @@ async function submitAnswer() {
   if (state.locked || $('checkAnswer').disabled) return;
   const q = state.question;
   const p=profile();let verified=null;
-  if(p){state.locked=true;$('checkAnswer').disabled=true;try{verified=await rpc('submit',{p_profile:p.id,p_session:state.onlineSession,p_number:state.onlineNumber,p_question:q.id,p_answer:state.answer});if(profile()?.id!==p.id || state.question!==q)return;}catch(e){state.locked=false;updateCheckAvailability();announce(tr('online.error'));return;}}
+  if(p){state.locked=true;$('checkAnswer').disabled=true;$('quizPanel').querySelectorAll('input, [data-tile], #undoTile, #clearTiles').forEach(el=>el.disabled=true);try{verified=await rpc('submit',{p_profile:p.id,p_session:state.onlineSession,p_number:state.onlineNumber,p_question:q.id,p_answer:state.answer});if(profile()?.id!==p.id || state.question!==q)return;}catch(e){if(profile()?.id!==p.id || state.question!==q)return;state.locked=false;$('quizPanel').querySelectorAll('input, [data-tile], #undoTile, #clearTiles').forEach(el=>el.disabled=false);if(q.type==='spelling'&&state.tileMode)updateTileInput();else updateCheckAvailability();let msg=$('onlineSubmitError');if(!msg){msg=document.createElement('p');msg.id='onlineSubmitError';msg.setAttribute('role','alert');$('feedbackMount').append(msg);}msg.textContent=tr('online.'+(['DAILY_LIMIT','SESSION_EXPIRED','AUTH_REQUIRED'].includes(e.message)?e.message:'error'));return;}}
   const correct = verified ? verified.correct : isCorrect(q, state.answer);
   const assisted = q.type === 'spelling' && state.tileMode;
   const points = verified ? verified.points : correct ? getPoints(q, state.progress.streak, assisted) : 0;
   const previousLevel = state.progress.level;
   const previousBadges = state.progress.badges.length;
   state.progress = verified ? verified.progress : applyResult(state.progress, { correct, points });
-  state.session.count += 1;
-  state.session.correct += Number(correct);
-  state.session.xp += points;
+  state.session.count = verified ? verified.count : state.session.count+1;
+  state.session.correct = verified ? verified.roundCorrect : state.session.correct+Number(correct);
+  state.session.xp = verified ? verified.roundXP : state.session.xp+points;
   state.session.seen.push(q.id);
   state.session.lastId = q.id;
   state.locked = true;
@@ -300,6 +310,7 @@ async function submitAnswer() {
     <p>${mainFeedback}</p><p><strong>${esc(tr('explanationLabel'))}</strong> ${esc(q.explanation)}</p><p class="read-aloud-tip">${esc(tr('readAloudPrompt'))}</p>
     ${canSpeak() ? `<button type="button" class="listen-button" id="speakExplanation" aria-label="${esc(tr('listenExplanation'))}" title="${esc(tr('listenExplanation'))}">🔊</button>` : ''}
   </div>`;
+  if(verified){const line=document.createElement('p');line.textContent=tr('online.rankedPoints')+': '+verified.rankedPoints;$('feedbackMount').append(line);}
   if(state.progress.level>previousLevel){
     const reward=document.createElement('p');reward.textContent='🏆 '+tr('difficulty',{n:state.progress.level});reward.className='game-pulse';$('feedbackMount').append(reward);
   }
@@ -352,7 +363,7 @@ async function switchLanguage(code) {
     state.language = code;
     state.ui = loaded.ui;
     state.pack = loaded.pack;
-    state.progress = loadProgress(code);
+    state.progress = profile()?freshProgress():loadProgress(code);
     saveSettings({ language: code });
     const url = new URL(window.location.href);
     url.searchParams.set('lang', code);
@@ -369,7 +380,7 @@ async function switchLanguage(code) {
 $('languageSelect').addEventListener('change', (event) => switchLanguage(event.target.value));
 $('resetButton').addEventListener('click', () => {
   if (!state.ui || !window.confirm(tr('resetConfirm'))) return;
-  if(profile()){clearProfile();}
+  if(profile())return;
   resetProgress(state.language);
   state.progress = freshProgress();
   renderStats();
