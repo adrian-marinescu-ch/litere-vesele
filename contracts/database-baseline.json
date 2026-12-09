@@ -1,0 +1,90 @@
+{
+  "version": 1,
+  "migrations": {
+    "202612090001_online_game.sql": "04c3865d810854cf464e62ccdfaacc6cfa655fa1",
+    "202612090002_question_admin.sql": "d9aa6578cec1fb85c3edbc60bc30ac9bb508ff24",
+    "202612090003_categories_practice_releases.sql": "c4c037e7f4cbaf2ddfd8b2ce76464bdee1d39772"
+  },
+  "rpc": {
+    "lv_profiles": [
+      "",
+      "jsonb"
+    ],
+    "lv_create_profile": [
+      "p_avatar text,p_authorized boolean",
+      "jsonb"
+    ],
+    "lv_visibility": [
+      "p_profile uuid,p_visible boolean",
+      "void"
+    ],
+    "lv_delete_profile": [
+      "p_profile uuid",
+      "void"
+    ],
+    "lv_delete_account": [
+      "",
+      "void"
+    ],
+    "lv_activity": [
+      "p_profile uuid,p_language text",
+      "jsonb"
+    ],
+    "lv_export": [
+      "p_profile uuid",
+      "jsonb"
+    ],
+    "lv_leaderboard": [
+      "p_language text,p_period text",
+      "jsonb"
+    ],
+    "lv_next": [
+      "p_profile uuid,p_language text,p_session uuid default null",
+      "jsonb"
+    ],
+    "lv_assist": [
+      "p_profile uuid,p_session uuid,p_number int",
+      "jsonb"
+    ],
+    "lv_submit": [
+      "p_profile uuid,p_session uuid,p_number int,p_question text,p_answer jsonb",
+      "jsonb"
+    ],
+    "lv_is_question_admin": [
+      "",
+      "boolean"
+    ],
+    "lv_admin_read_pack": [
+      "p_language text,p_pool text",
+      "jsonb"
+    ],
+    "lv_admin_save_pack": [
+      "p_language text,p_pool text,p_pack jsonb,p_expected_revision bigint",
+      "jsonb"
+    ],
+    "lv_admin_publish_ranked": [
+      "p_language text,p_expected_revision bigint",
+      "jsonb"
+    ],
+    "lv_admin_categories": [
+      "",
+      "jsonb"
+    ],
+    "lv_admin_save_category": [
+      "p_id text,p_ro text,p_en text,p_expected_revision bigint",
+      "jsonb"
+    ],
+    "lv_admin_prepare_practice": [
+      "p_language text,p_expected_revision bigint",
+      "jsonb"
+    ],
+    "lv_admin_finish_practice": [
+      "p_language text,p_expected_revision bigint",
+      "jsonb"
+    ],
+    "lv_practice_manifest": [
+      "p_language text",
+      "jsonb"
+    ]
+  }
+}
