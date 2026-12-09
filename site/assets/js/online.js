@@ -2,12 +2,13 @@ import { onlineConfig } from './online-config.js';
 
 const names={google:'Google',apple:'Apple',azure:'Microsoft',facebook:'Facebook',x:'X'};
 const avatars={fox:'🦊',owl:'🦉',panda:'🐼',cat:'🐱',dragon:'🐉',rabbit:'🐰'};
-let client, pendingClient, activeProfile=null;
+let client, pendingClient, activeProfile=null, guestHandler=null;
 export const onlineEnabled=Boolean(onlineConfig.url && onlineConfig.publishableKey);
 export async function getClient(){
  if(!onlineEnabled) throw Error('NOT_CONFIGURED');
- if(!pendingClient) pendingClient=import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/+esm').then(({createClient})=>{
+ if(!pendingClient) pendingClient=import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.3/+esm').then(({createClient})=>{
   client=createClient(onlineConfig.url,onlineConfig.publishableKey,{auth:{flowType:'pkce',persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+  client.auth.onAuthStateChange((event)=>{if(event==='SIGNED_OUT'&&activeProfile){clearProfile();queueMicrotask(()=>guestHandler?.());}});
   return client;
  }).catch(e=>{pendingClient=null;throw e;});
  return pendingClient;
@@ -19,6 +20,7 @@ export async function rpc(name,args={}){
 export function profile(){return activeProfile;}
 export function clearProfile(){activeProfile=null;}
 export function setupOnline({language,translate,onPlay,onGuest}){
+ guestHandler=onGuest;
  const t=k=>translate('online.'+k);
  let dialog=document.getElementById('onlineDialog');
  if(!dialog){
@@ -78,8 +80,8 @@ export function setupOnline({language,translate,onPlay,onGuest}){
   const create=action(t('create'),async()=>{if(!auth.checked)return;await rpc('create_profile',{p_avatar:select.value,p_authorized:true});await account();});
   create.disabled=true;auth.onchange=()=>{create.disabled=!auth.checked;};
   action(t('ranking'),()=>leaderboard('weekly'));
-  action(t('logout'),async()=>{const {error}=await c.auth.signOut();if(error)throw error;clearProfile();await onGuest();await account();});
-  action(t('deleteAccount'),async()=>{if(!confirm(t('confirmDelete')))return;await rpc('delete_account');await c.auth.signOut({scope:'local'});clearProfile();await onGuest();await account();});
+  action(t('logout'),async()=>{const {error}=await c.auth.signOut({scope:'local'});if(error)throw error;clearProfile();await onGuest();await account();});
+  action(t('deleteAccount'),async()=>{if(!confirm(t('confirmDelete')))return;await rpc('delete_account');clearProfile();await onGuest();await c.auth.signOut({scope:'local'});await account();});
  }
  async function activity(p){
   reset(t('activity'));action(t('account'),account);node('p',t('activityInfo'));
