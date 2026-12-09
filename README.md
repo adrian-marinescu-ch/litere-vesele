@@ -126,3 +126,7 @@ Google, Apple, Microsoft, Facebook and X login options, parent-managed pseudonym
 ## License and content
 
 This MVP is offered as source code for adaptation. Before redistributing publicly, add a license appropriate for the owner and perform editorial review of the questions with a Romanian-language educator.
+
+## Database contracts and account linking
+
+Read [database infrastructure](docs/DATABASE.md) and [identity linking](docs/IDENTITY.md) before modifying online features. Recorded migrations are append-only and public RPCs are versioned contracts. Run `npm test` and `npm run typecheck` (pinned development-only TypeScript). Guest play still needs no build or runtime dependency. See [PROGRESS.md](PROGRESS.md) for strict-typing and live verification gaps.
