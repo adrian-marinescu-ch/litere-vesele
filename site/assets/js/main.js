@@ -1,4 +1,4 @@
-import { ROUND_LENGTH, applyResult, awardRoundBadge, correctAnswerText, freshProgress, getPoints, isCorrect, selectQuestion, shuffledTiles, validatePack } from './engine.js';
+import { ROUND_LENGTH, maxLevelForPack, clamp, applyResult, awardRoundBadge, correctAnswerText, freshProgress, getPoints, isCorrect, selectQuestion, shuffledTiles, validatePack } from './engine.js';
 import { loadLanguage, translate } from './i18n.js';
 import { loadProgress, loadSettings, resetProgress, saveProgress, saveSettings } from './storage.js';
 
@@ -9,6 +9,11 @@ const BADGES = [
   { id: 'explorer', glyph: '🧭' },
   { id: 'master', glyph: '👑' },
   { id: 'perfect', glyph: '🏆' },
+  { id: 'expert', glyph: '🦉', minMaxLevel: 8 },
+  { id: 'legend', glyph: '💎', minMaxLevel: 10 },
+  { id: 'precision', glyph: '🎯', minMaxLevel: 7 },
+  { id: 'elite', glyph: '🏅', minMaxLevel: 10 },
+  { id: 'century', glyph: '💯' },
 ];
 const settings = loadSettings();
 const queryLanguage = new URLSearchParams(window.location.search).get('lang');
@@ -114,17 +119,18 @@ function renderStaticCopy() {
 
 function renderStats() {
   const p = state.progress;
+  const maxLevel = maxLevelForPack(state.pack);
   $('xpValue').innerHTML = `${p.xp.toLocaleString(state.language)} <small>XP</small>`;
-  $('levelValue').innerHTML = `${p.level} <small>/ 5</small>`;
+  $('levelValue').innerHTML = `${p.level} <small>/ ${maxLevel}</small>`;
   setText('streakValue', String(p.streak));
   setText('accuracyValue', `${p.attempts ? Math.round((p.correct / p.attempts) * 100) : 0}%`);
-  $('levelTrack').innerHTML = Array.from({ length: 5 }, (_, i) => {
+  $('levelTrack').innerHTML = Array.from({ length: maxLevel }, (_, i) => {
     const level = i + 1;
     const cls = level === p.level ? 'is-active' : level < p.level ? 'is-done' : '';
     const label = esc(tr('difficulty', { n: level }));
     return `<div class="level-step ${cls}" ${level === p.level ? 'aria-current="step"' : ''} title="${label}"><span class="level-dot">${level < p.level ? '✓' : level}</span><span>${esc(tr('difficulty', { n: level }))}</span></div>`;
   }).join('');
-  $('badges').innerHTML = BADGES.map((badge) => {
+  $('badges').innerHTML = BADGES.filter(badge => (badge.minMaxLevel ?? 1) <= maxLevel).map((badge) => {
     const hasIt = p.badges.includes(badge.id);
     const label = esc(tr(`badges.${badge.id}`));
     return `<div class="badge-card ${hasIt ? 'is-unlocked' : ''}" title="${label}" aria-label="${label}${hasIt ? ' ✓' : ''}"><span class="badge-glyph" aria-hidden="true">${badge.glyph}</span><span>${label}</span></div>`;
@@ -256,7 +262,7 @@ function submitAnswer() {
   const points = correct ? getPoints(q, state.progress.streak, assisted) : 0;
   const previousLevel = state.progress.level;
   const previousBadges = state.progress.badges.length;
-  state.progress = applyResult(state.progress, { correct, points });
+  state.progress = applyResult(state.progress, { correct, points, difficulty: q.difficulty, maxLevel: maxLevelForPack(state.pack) });
   state.session.count += 1;
   state.session.correct += Number(correct);
   state.session.xp += points;
@@ -335,6 +341,7 @@ async function switchLanguage(code) {
     state.ui = loaded.ui;
     state.pack = loaded.pack;
     state.progress = loadProgress(code);
+    state.progress.level = clamp(state.progress.level, 1, maxLevelForPack(state.pack));
     saveSettings({ language: code });
     const url = new URL(window.location.href);
     url.searchParams.set('lang', code);

@@ -1,6 +1,7 @@
 /** Pure quiz logic; intentionally language-agnostic. */
 export const ROUND_LENGTH = 10;
-export const MAX_LEVEL = 5;
+export const MAX_LEVEL = 10;
+export const maxLevelForPack = (pack) => Math.max(1, ...pack.questions.map(q => q.difficulty));
 
 export function clamp(value, min, max) {
   return Math.max(min, Math.min(max, value));
@@ -38,7 +39,7 @@ export function getPoints(question, currentStreak, assisted = false) {
 }
 
 export function freshProgress() {
-  return { xp: 0, level: 1, attempts: 0, correct: 0, streak: 0, wrongStreak: 0, bestStreak: 0, completedRounds: 0, badges: [], recent: [] };
+  return { xp: 0, level: 1, attempts: 0, correct: 0, streak: 0, wrongStreak: 0, bestStreak: 0, completedRounds: 0, badges: [], recent: [], difficultyCorrect: {} };
 }
 
 const BADGE_CONDITIONS = {
@@ -46,12 +47,20 @@ const BADGE_CONDITIONS = {
   five: (p) => p.bestStreak >= 5,
   explorer: (p) => p.attempts >= 25,
   master: (p) => p.level >= 5,
+  expert: (p) => p.level >= 8,
+  legend: (p) => p.level >= 10,
+  precision: (p) => [7,8,9,10].reduce((n,d)=>n+(p.difficultyCorrect[d] ?? 0),0) >= 25,
+  elite: (p) => (p.difficultyCorrect[10] ?? 0) >= 10,
+  century: (p) => p.correct >= 100,
   perfect: (_p, round) => round?.count === ROUND_LENGTH && round.correct === ROUND_LENGTH,
 };
 
 /** Increase a level after 3 successive right answers; decrease after 2 wrong. */
-export function applyResult(progress, { correct, points = 0, round = null }) {
+export function applyResult(progress, { correct, points = 0, round = null, maxLevel = MAX_LEVEL, difficulty = null }) {
   const p = { ...freshProgress(), ...progress, badges: [...(progress.badges ?? [])], recent: [...(progress.recent ?? [])] };
+  p.difficultyCorrect = { ...(p.difficultyCorrect ?? {}) };
+  if (correct && Number.isInteger(difficulty) && difficulty >= 1 && difficulty <= maxLevel) p.difficultyCorrect[difficulty] = (p.difficultyCorrect[difficulty] ?? 0) + 1;
+  p.level = clamp(p.level, 1, maxLevel);
   p.attempts += 1;
   p.correct += Number(correct);
   p.streak = correct ? p.streak + 1 : 0;
@@ -61,7 +70,7 @@ export function applyResult(progress, { correct, points = 0, round = null }) {
   p.recent.push(Boolean(correct));
   p.recent = p.recent.slice(-12);
   // Level updates rely on the current ending streak, without oscillating rapidly.
-  if (correct && p.streak % 3 === 0) p.level = clamp(p.level + 1, 1, MAX_LEVEL);
+  if (correct && p.streak % 3 === 0) p.level = clamp(p.level + 1, 1, maxLevel);
   if (!correct && p.wrongStreak % 2 === 0) {
     p.level = clamp(p.level - 1, 1, MAX_LEVEL);
   }

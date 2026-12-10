@@ -63,7 +63,12 @@
     "five": "Super streak",
     "explorer": "Explorer",
     "master": "Word master",
-    "perfect": "Perfect round"
+    "perfect": "Perfect round",
+    "expert": "Expert — level 8",
+    "legend": "Legend — level 10",
+    "precision": "Precision — 25 correct at 7–10",
+    "elite": "Elite — 10 correct at level 10",
+    "century": "100 correct answers"
   },
   "categories": {
     "hyphen": "Hyphens",

@@ -13,7 +13,7 @@ Litere Vesele / Happy Letters is a multilingual educational game for children, i
 - Keep gameplay accessible without an account. Local practice and authenticated online progress are separate; never silently upload or promote existing guest XP into competitive scores.
 - Mobile-first, playful icon-led UI, tactile answers, mascot, positive feedback, progress animations and rewards. Use translated visible instructions and accessible names for icons; support keyboard/screen reader interaction and reduced motion.
 - On mobile, use the actual available viewport, including iOS Safari dynamic toolbar/keyboard and safe-area insets. Keep action buttons and bottom navigation in the layout, not overlapping content. Avoid page scrolling in normal gameplay; allow internal overflow when content or accessibility requires it. Test iPhone 14 Pro Max (portrait), smaller phones, landscape and desktop. Hide mobile navigation on desktop; keep useful desktop sidebar.
-- Retain 10-question rounds, three question types, optional scrambled answer tiles, adaptive difficulty 1–5 (+1 after each 3 correct in a streak; -1 after each 2 wrong), XP, streaks and badges unless the owner changes the rules. Assisted spelling gives 80% of normal XP. The server must determine assistance and scores for online play.
+- Retain 10-question rounds, three question types, optional scrambled answer tiles, adaptive difficulty 1–10 for Romanian, 1–5 for English (+1 after each 3 correct in a streak; -1 after each 2 wrong), XP, streaks and badges unless the owner changes the rules. Assisted spelling gives 80% of normal XP. The server must determine assistance and scores for online play.
 
 ## Architecture and file map
 
@@ -38,9 +38,11 @@ For local development: `npm run serve` (Python 3 HTTP server, port 8000), or `py
 
 ## Content contract
 
+Read [docs/QUESTION_FORMAT.md](docs/QUESTION_FORMAT.md) before generating or editing questions.
+
 **Rights boundary:** [LICENSE](LICENSE) reserves application code rights to Adrian Marinescu. [site/content/ro.LICENSE.md](site/content/ro.LICENSE.md) separately reserves the Romanian question-bank rights to Carmen Ivanov, subject to the source publisher's rights. Do not assign software rights to the author, relicense the question bank, upload the source PDF, repurpose its material outside this project, or use the content for model training or fine-tuning. The project-specific permission does not imply training permission. Verify the rights clearance before production publication.
 
-Preserve the repository-compatible JSON format: `{ "schemaVersion": 1, "locale": "ro", "name": "Română", "questions": [...] }`. Each question has a unique string `id`, `type`, `difficulty` (integer 1–5), `category`, `prompt`, `explanation`, and optional `hint`. Types:
+Preserve the repository-compatible JSON format: `{ "schemaVersion": 1, "locale": "ro", "name": "Română", "questions": [...] }`. Each question has a unique string `id`, `type`, `difficulty` (integer 1–10), `category`, `prompt`, `explanation`, and optional `hint`. Types:
 
 - `spelling`: nonempty string `answer`. Normalize NFC, trim surrounding whitespace, case-insensitive; preserve diacritics, internal spacing, punctuation and hyphens.
 - `single`: `options: [{id,text}, ...]`, `correct: "option-id"`.
