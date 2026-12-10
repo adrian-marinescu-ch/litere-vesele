@@ -36,17 +36,26 @@ npm test
 
 1. Create a GitHub repository, for example `litere-vesele`, and commit this project's files to its `main` branch, preserving the `.github/workflows/pages.yml` file.
 2. Open **Settings → Pages → Build and deployment → Source: GitHub Actions**.
-3. Push to `main`. The workflow runs automated tests and deploys everything under `site/` after the tests pass.
+3. Push to `main`. The workflow tests and builds `site/` into a versioned `dist/` artifact, then deploys exactly that artifact. PRs run the same tests and build, and upload an isolated downloadable artifact; they do not overwrite the live site.
 4. Open the published URL shown in **Settings → Pages**. For a project repository, it will normally be `https://YOUR-USERNAME.github.io/litere-vesele/`.
 
 Paths in the site are relative, so it works both on a subpath and on a custom root domain without configuration. The site does not use a client-side router, so refreshing the page also works.
+
+### Build versions and cache invalidation
+
+- `npm run build` creates a clean `dist/` with `version.json`, a generated root HTML entry, and `releases/<build-id>/` containing CSS, JavaScript modules, icons, UI translations and bundled question packs. GitHub Actions uses the commit SHA, workflow run ID and attempt number; local builds use a random UUID. A rebuild never reuses an earlier asset URL.
+- The HTML checks `version.json` with a cache-busted, no-store request before loading the quiz, on returning to the tab, and every minute while visible. A new deployment is loaded automatically on entry or before the next round; an active round is not interrupted. Query parameters (including language), fragment and local progress are retained. The CDN may take time to propagate a new build.
+- The latest artifact contains only its own release assets. Old browser HTTP-cache entries may remain until browser eviction but are not reused by newer versions. Never clear all site storage or cache to upgrade. No service worker or forced per-request cache disabling.
+- The stable root HTML and version manifest are deployment pointers, not immutable assets. Do not fetch bundled JSON from a hard-coded unversioned root URL: resolve it relative to its versioned module. The first release from the old unversioned app may require a one-time normal reload after CDN/browser expiry.
+- Local source development is unchanged (`npm run serve`); to test the deployment layout run `npm run build && npm run serve:build`.
 
 ## Architecture
 
 ```text
 litere-vesele/
 ├── .github/workflows/pages.yml   # Tests + GitHub Pages deployment
-├── site/                         # Entire deployable site
+├── scripts/                      # Versioned build and update runtime
+├── site/                         # Source site (build output: dist/)
 │   ├── index.html
 │   ├── assets/
 │   │   ├── styles.css
