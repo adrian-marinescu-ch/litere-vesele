@@ -125,4 +125,9 @@ See [docs/ROADMAP.md](docs/ROADMAP.md). A *real, cross-user* leaderboard cannot 
 
 ## License and content
 
-This MVP is offered as source code for adaptation. Before redistributing publicly, add a license appropriate for the owner and perform editorial review of the questions with a Romanian-language educator.
+This project uses separate, proprietary rights notices:
+
+- **Application source code:** © 2026 Adrian Marinescu. All rights reserved. This is not an open-source project. See [LICENSE](LICENSE).
+- **Romanian question bank** (`site/content/ro.json`): © 2026 Carmen Ivanov. All rights reserved, subject to the rights of the source publisher and other lawful rightsholders. See [the question-bank notice](site/content/ro.LICENSE.md) for attribution, the project-specific permission and the explicit restriction on AI training.
+
+Public visibility does not grant a general right to redistribute or reuse the software or educational content. Confirm the scope of the written permissions and complete educational review before production release.

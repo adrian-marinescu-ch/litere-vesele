@@ -38,6 +38,8 @@ For local development: `npm run serve` (Python 3 HTTP server, port 8000), or `py
 
 ## Content contract
 
+**Rights boundary:** [LICENSE](LICENSE) reserves application code rights to Adrian Marinescu. [site/content/ro.LICENSE.md](site/content/ro.LICENSE.md) separately reserves the Romanian question-bank rights to Carmen Ivanov, subject to the source publisher's rights. Do not assign software rights to the author, relicense the question bank, upload the source PDF, repurpose its material outside this project, or use the content for model training or fine-tuning. The project-specific permission does not imply training permission. Verify the rights clearance before production publication.
+
 Preserve the repository-compatible JSON format: `{ "schemaVersion": 1, "locale": "ro", "name": "Română", "questions": [...] }`. Each question has a unique string `id`, `type`, `difficulty` (integer 1–5), `category`, `prompt`, `explanation`, and optional `hint`. Types:
 
 - `spelling`: nonempty string `answer`. Normalize NFC, trim surrounding whitespace, case-insensitive; preserve diacritics, internal spacing, punctuation and hyphens.
