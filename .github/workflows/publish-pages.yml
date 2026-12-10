@@ -35,9 +35,11 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     env:
       GH_TOKEN: ${{ github.token }}
-      STATE_DIR: ${{ runner.temp }}/lv-pages-state
-      PUBLISH_PLAN: ${{ runner.temp }}/lv-pages-plan.json
     steps:
+      - name: Initialize temporary publication paths
+        shell: bash
+        run: |
+          printf 'STATE_DIR=%s/lv-pages-state\nPUBLISH_PLAN=%s/lv-pages-plan.json\n' "$RUNNER_TEMP" "$RUNNER_TEMP" >> "$GITHUB_ENV"
       # Always run trusted default-branch code, never PR code or artifact code.
       - uses: actions/checkout@v6
         with:
