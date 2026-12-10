@@ -100,3 +100,13 @@ body{background:radial-gradient(ellipse at top,#fff2ce,transparent 50%),var(--bg
 .level-step{min-width:0}
 .badges-grid{grid-template-columns:repeat(auto-fit,minmax(70px,1fr))}
 @media(max-width:800px){.badges-card,.journey-card{overflow-y:auto;max-height:calc(var(--game-viewport,100dvh) - 180px)}}
+
+/* Optional explanation: compact, keyboard-accessible and readable on mobile. */
+.explanation-control{display:flex;flex-direction:column;align-items:flex-start;gap:4px;margin:8px 0 10px;min-width:0}
+.explanation-button{display:inline-flex;align-items:center;gap:6px;max-width:100%;text-align:left;background:#fff9ed;color:#795318;border:1px solid #e8cf99;border-radius:12px;padding:8px 12px;min-height:44px;font:inherit;font-size:13px;font-weight:800;cursor:pointer}
+.explanation-button:focus-visible,.explanation-detail p:focus-visible{outline:2px solid var(--purple);outline-offset:3px}
+.explanation-note{display:block;color:#71677c;font-size:11px;line-height:1.45}
+.explanation-detail{width:100%;border:1px solid #e8cf99;background:#fffaf0;border-radius:12px;padding:10px 12px;overflow-wrap:anywhere;box-sizing:border-box}
+.explanation-detail p,.feedback .explanation-detail p{margin:0 0 6px;font-size:13px;line-height:1.6;color:var(--ink)}
+.feedback .explanation-control{margin:10px 0 0}
+@media(max-width:800px){.explanation-control{margin:5px 0 8px}.explanation-button{padding:7px 10px}.explanation-detail{padding:8px 10px}}

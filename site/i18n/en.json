@@ -68,7 +68,8 @@
     "legend": "Legend — level 10",
     "precision": "Precision — 25 correct at 7–10",
     "elite": "Elite — 10 correct at level 10",
-    "century": "100 correct answers"
+    "century": "100 correct answers",
+    "explanationExplorer": "Explanation detective — 5 in a round"
   },
   "categories": {
     "hyphen": "Hyphens",
@@ -83,5 +84,10 @@
   "statsAria": "Your progress",
   "sidebarAria": "Progress information",
   "skipLink": "Skip to exercise",
-  "levelTrackAria": "Levels"
+  "levelTrackAria": "Levels",
+  "showExplanationCost": "View explanation (−{n} XP)",
+  "showExplanation": "View explanation",
+  "explanationBeforeWarning": "Opening the explanation means you will earn no XP for this question.",
+  "explanationAfterWarning": "Opening the explanation forfeits the XP earned for this question.",
+  "explanationNoXP": "This question is worth 0 XP."
 }

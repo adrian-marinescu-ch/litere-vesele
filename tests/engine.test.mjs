@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { applyResult, awardRoundBadge, maxLevelForPack, freshProgress, getPoints, isCorrect, normalizeAnswer, selectQuestion, shuffledTiles, validatePack } from '../site/assets/js/engine.js';
+import { applyResult, awardRoundBadge, maxLevelForPack, freshProgress, getPoints, isCorrect, revealExplanation, normalizeAnswer, selectQuestion, shuffledTiles, validatePack } from '../site/assets/js/engine.js';
 
 const read = (lang) => JSON.parse(readFileSync(new URL(`../site/content/${lang}.json`, import.meta.url), 'utf8'));
 
@@ -90,3 +90,55 @@ test('full perfect round earns badge', () => {
 
 test('English cap and legacy progress',()=>{let p=freshProgress();delete p.difficultyCorrect;for(let i=0;i<30;i++)p=applyResult(p,{correct:true,difficulty:5,maxLevel:maxLevelForPack(read('en'))});assert.equal(p.level,5);assert.equal(p.difficultyCorrect[5],30);assert.ok(!p.badges.includes('expert'));});
 test('advanced badges count actual question difficulty',()=>{let p=freshProgress();for(let i=0;i<30;i++)p=applyResult(p,{correct:true,difficulty:1});assert.ok(!p.badges.includes('elite'));for(let i=0;i<25;i++)p=applyResult(p,{correct:true,difficulty:10});assert.ok(p.badges.includes('elite'));assert.ok(p.badges.includes('precision'));});
+
+test('opening an explanation before answering forfeits all XP, including tile-assisted answers', () => {
+  const question = { difficulty: 4 };
+  const original = freshProgress();
+  const round = { count: 0, correct: 0, xp: 0, explanationsViewed: 0 };
+  const result = revealExplanation(original, round, { revealed: false, awardedXP: 0 });
+  assert.equal(getPoints(question, 3, false, result.attempt.revealed), 0);
+  assert.equal(getPoints(question, 3, true, result.attempt.revealed), 0);
+  assert.equal(getPoints(question, 0, true), 24);
+  assert.equal(result.progress.explanationsViewed, 1);
+  assert.equal(result.session.explanationsViewed, 1);
+  assert.equal(original.explanationsViewed, 0);
+  const graded = applyResult(result.progress, { correct: true, points: getPoints(question, 0, false, result.attempt.revealed) });
+  assert.equal(graded.xp, 0);
+  assert.equal(graded.correct, 1);
+});
+test('opening an explanation after answering removes only its awarded XP exactly once', () => {
+  const p = { ...freshProgress(), xp: 135, correct: 4, streak: 3, level: 2, badges: ['first'] };
+  const s = { count: 2, correct: 2, xp: 55, explanationsViewed: 0 };
+  const a = { revealed: false, awardedXP: 30 };
+  const r = revealExplanation(p, s, a);
+  assert.equal(r.progress.xp, 105);
+  assert.equal(r.session.xp, 25);
+  assert.equal(r.progress.correct, 4);
+  assert.equal(r.progress.streak, 3);
+  assert.equal(r.progress.level, 2);
+  assert.deepEqual(r.progress.badges, ['first']);
+  assert.equal(r.session.correct, 2);
+  assert.equal(r.attempt.awardedXP, 0);
+  assert.equal(r.progress.explanationsViewed, 1);
+  const again = revealExplanation(r.progress, r.session, r.attempt);
+  assert.deepEqual(again, r);
+  assert.equal(p.xp, 135);
+  assert.equal(s.xp, 55);
+});
+test('explanation detective unlocks at five distinct questions in one round, no XP bonus', () => {
+  let p = freshProgress();
+  delete p.explanationsViewed; // persisted legacy progress
+  let s = { count: 0, correct: 0, xp: 0 };
+  for (let i=0; i<10; i++) {
+    const r = revealExplanation(p, s, { revealed: false, awardedXP: 0 });
+    p=r.progress; s=r.session;
+    if (i===3) assert.ok(!p.badges.includes('explanationExplorer'));
+    if (i===4) assert.ok(p.badges.includes('explanationExplorer'));
+  }
+  assert.equal(p.explanationsViewed, 10);
+  assert.equal(s.explanationsViewed, 10);
+  assert.equal(p.badges.filter(b=>b==='explanationExplorer').length, 1);
+  assert.equal(p.xp, 0);
+  const newRound = revealExplanation({...freshProgress(), explanationsViewed: 20}, { xp: 0, explanationsViewed: 0 }, { revealed: false, awardedXP: 0 });
+  assert.ok(!newRound.progress.badges.includes('explanationExplorer'));
+});

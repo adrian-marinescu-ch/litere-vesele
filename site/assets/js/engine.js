@@ -1,6 +1,7 @@
 /** Pure quiz logic; intentionally language-agnostic. */
 export const ROUND_LENGTH = 10;
 export const MAX_LEVEL = 10;
+export const EXPLANATION_BADGE_THRESHOLD = 5;
 export const maxLevelForPack = (pack) => Math.max(1, ...pack.questions.map(q => q.difficulty));
 
 export function clamp(value, min, max) {
@@ -32,14 +33,15 @@ export function correctAnswerText(question) {
   return ids.map((id) => question.options.find((item) => item.id === id)?.text ?? id).join(' · ');
 }
 
-export function getPoints(question, currentStreak, assisted = false) {
+export function getPoints(question, currentStreak, assisted = false, explanationRevealed = false) {
+  if (explanationRevealed) return 0;
   const base = 10 + question.difficulty * 5;
   const streakBonus = 1 + Math.min(currentStreak, 5) * 0.1;
   return Math.round(base * streakBonus * (assisted ? 0.8 : 1));
 }
 
 export function freshProgress() {
-  return { xp: 0, level: 1, attempts: 0, correct: 0, streak: 0, wrongStreak: 0, bestStreak: 0, completedRounds: 0, badges: [], recent: [], difficultyCorrect: {} };
+  return { xp: 0, level: 1, attempts: 0, correct: 0, streak: 0, wrongStreak: 0, bestStreak: 0, completedRounds: 0, badges: [], recent: [], difficultyCorrect: {}, explanationsViewed: 0 };
 }
 
 const BADGE_CONDITIONS = {
@@ -54,6 +56,30 @@ const BADGE_CONDITIONS = {
   century: (p) => p.correct >= 100,
   perfect: (_p, round) => round?.count === ROUND_LENGTH && round.correct === ROUND_LENGTH,
 };
+
+/** Reveal once per displayed question. Before grading, the revealed flag makes XP
+ * zero; after grading, remove only the XP credited for this question.
+ * The round and lifetime counters count each displayed question at most once.
+ * Correctness, streak, level and existing achievement history are unchanged.
+ * @param {ReturnType<typeof freshProgress>} progress
+ * @param {{xp: number, explanationsViewed?: number}} session
+ * @param {{revealed: boolean, awardedXP: number}} attempt
+ */
+export function revealExplanation(progress, session, attempt) {
+  if (attempt.revealed) return { progress, session, attempt };
+  const removedXP = attempt.awardedXP;
+  const nextSession = { ...session, xp: session.xp - removedXP, explanationsViewed: (session.explanationsViewed ?? 0) + 1 };
+  const nextProgress = {
+    ...progress,
+    xp: progress.xp - removedXP,
+    explanationsViewed: (progress.explanationsViewed ?? 0) + 1,
+    badges: [...(progress.badges ?? [])],
+  };
+  if (nextSession.explanationsViewed >= EXPLANATION_BADGE_THRESHOLD && !nextProgress.badges.includes('explanationExplorer')) {
+    nextProgress.badges.push('explanationExplorer');
+  }
+  return { progress: nextProgress, session: nextSession, attempt: { revealed: true, awardedXP: 0 } };
+}
 
 /** Increase a level after 3 successive right answers; decrease after 2 wrong. */
 export function applyResult(progress, { correct, points = 0, round = null, maxLevel = MAX_LEVEL, difficulty = null }) {

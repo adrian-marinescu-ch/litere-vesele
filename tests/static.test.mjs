@@ -54,3 +54,14 @@ test('quiz audio is deferred until dedicated voice-over is available', () => {
   assert.match(js, /screenReaderStatus/);
   assert.match(js, /aria-live="polite"/);
 });
+
+test('explanation is opt-in before and after grading with translated cost messaging', () => {
+  const js=readFileSync(new URL('assets/js/main.js',root),'utf8');
+  assert.match(js, /state\.explanation = \{ revealed: false, awardedXP: 0 \}/);
+  assert.match(js, /getPoints\(q, state\.progress\.streak, assisted, state\.explanation\.revealed\)/);
+  assert.match(js, /querySelector\('\.feedback'\)\.append\(\$\('explanationControl'\)\)/);
+  assert.match(js, /if \(state\.explanation\.revealed\) \{\s*mount\.innerHTML/);
+  assert.doesNotMatch(js.slice(js.indexOf('function submitAnswer'),js.indexOf('function showSummary')), /q\.explanation/);
+  for (const ui of [ro,en]) for (const key of ['showExplanationCost','showExplanation','explanationBeforeWarning','explanationAfterWarning','explanationNoXP']) assert.equal(typeof ui[key],'string');
+  for (const ui of [ro,en]) assert.equal(typeof ui.badges.explanationExplorer,'string');
+});

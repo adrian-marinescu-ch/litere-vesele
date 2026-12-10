@@ -8,8 +8,9 @@ A fully static, multilingual, adaptive spelling and grammar quiz designed for ch
 - **25 English starter questions** across 5 levels, ready to illustrate multilingual support.
 - Single-choice, multiple-choice, and exact-text spelling questions. Correct spelling is case-insensitive but requires the correct **hyphens, characters, and diacritics**; surrounding whitespace is ignored.
 - An optional **letter-tile mode** for spelling questions: children can compose the response by tapping *only the shuffled characters in the answer*. The optional hint mode earns 80% of the usual XP.
+- Optional explanations: hidden until requested, both before and after submission. Revealing one forfeits all XP for that question (including previously credited XP), without changing correctness or streak. Five reveals within one 10-question round unlock the Explanation Detective badge, with no XP bonus.
 - Adaptive difficulty: 3 consecutive correct answers raise the level; every 2 consecutive wrong answers lower it, within the locale's levels (Romanian 1–10, English 1–5).
-- 10-question rounds, XP, streaks, progress, and up to 10 unlockable badges; no time pressure.
+- 10-question rounds, XP, streaks, progress, and up to 11 unlockable badges; no time pressure.
 - Text-only questions and feedback; audio playback is deferred until dedicated voice-over recordings for questions and answers are available.
 - Responsive mobile and desktop layout, keyboard access, semantic controls, and `prefers-reduced-motion` support.
 - Per-language local progress using `localStorage`; no user information is sent to a server.

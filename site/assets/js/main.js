@@ -1,4 +1,4 @@
-import { ROUND_LENGTH, maxLevelForPack, clamp, applyResult, awardRoundBadge, correctAnswerText, freshProgress, getPoints, isCorrect, selectQuestion, shuffledTiles, validatePack } from './engine.js';
+import { ROUND_LENGTH, maxLevelForPack, clamp, applyResult, awardRoundBadge, correctAnswerText, freshProgress, getPoints, isCorrect, revealExplanation, selectQuestion, shuffledTiles, validatePack } from './engine.js';
 import { loadLanguage, translate } from './i18n.js';
 import { loadProgress, loadSettings, resetProgress, saveProgress, saveSettings } from './storage.js';
 
@@ -14,6 +14,7 @@ const BADGES = [
   { id: 'precision', glyph: '🎯', minMaxLevel: 7 },
   { id: 'elite', glyph: '🏅', minMaxLevel: 10 },
   { id: 'century', glyph: '💯' },
+  { id: 'explanationExplorer', glyph: '🔎' },
 ];
 const settings = loadSettings();
 const queryLanguage = new URLSearchParams(window.location.search).get('lang');
@@ -22,6 +23,7 @@ const state = {
   tileMode: Boolean(settings.tileMode),
   ui: null, pack: null, progress: freshProgress(), session: null,
   question: null, answer: null, locked: false, tiles: [], tileOrder: [],
+  explanation: { revealed: false, awardedXP: 0 },
 };
 
 function shuffledOptions(options = []) {
@@ -128,7 +130,7 @@ function renderStats() {
 }
 
 function freshSession() {
-  state.session = { count: 0, correct: 0, xp: 0, seen: [], lastId: null };
+  state.session = { count: 0, correct: 0, xp: 0, seen: [], lastId: null, explanationsViewed: 0 };
   nextQuestion();
 }
 
@@ -138,6 +140,7 @@ function nextQuestion() {
   state.question = q;
   state.answer = q.type === 'multiple' ? [] : '';
   state.locked = false;
+  state.explanation = { revealed: false, awardedXP: 0 };
   state.tiles = shuffledTiles(q.answer ?? '');
   state.optionOrder = shuffledOptions(q.options);
   state.tileOrder = [];
@@ -162,17 +165,53 @@ function inputHTML(q) {
   </div>`;
 }
 
+function currentQuestionPoints() {
+  if (state.locked) return state.explanation.awardedXP;
+  return getPoints(state.question, state.progress.streak,
+    state.question.type === 'spelling' && state.tileMode, state.explanation.revealed);
+}
+
+function renderExplanationControl() {
+  const mount = $('explanationControl');
+  if (state.explanation.revealed) {
+    mount.innerHTML = `<div class="explanation-detail"><p id="revealedExplanation" tabindex="-1"><strong>${esc(tr('explanationLabel'))}</strong> ${esc(state.question.explanation)}</p><span class="explanation-note">${esc(tr('explanationNoXP'))}</span></div>`;
+    return;
+  }
+  const points = currentQuestionPoints();
+  const label = points > 0 ? tr('showExplanationCost', { n: points }) : tr('showExplanation');
+  mount.innerHTML = `<button id="showExplanation" type="button" class="explanation-button" aria-describedby="explanationWarning"><span aria-hidden="true">💡</span> ${esc(label)}</button><span id="explanationWarning" class="explanation-note">${esc(tr(state.locked ? (points > 0 ? 'explanationAfterWarning' : 'explanationNoXP') : 'explanationBeforeWarning'))}</span>`;
+  $('showExplanation').addEventListener('click', openExplanation);
+}
+
+function openExplanation() {
+  if (state.explanation.revealed) return;
+  const previousBadges = state.progress.badges.length;
+  const result = revealExplanation(state.progress, state.session, state.explanation);
+  state.progress = result.progress;
+  state.session = result.session;
+  state.explanation = result.attempt;
+  saveProgress(state.language, state.progress);
+  renderStats();
+  setText('questionPoints', tr('questionPoints', { points: 0 }));
+  if ($('earnedFeedback')) setText('earnedFeedback', tr('earned', { n: 0 }));
+  renderExplanationControl();
+  $('revealedExplanation')?.focus({ preventScroll: true });
+  announce(tr('explanationNoXP'));
+  if (state.progress.badges.length > previousBadges) pulse('badges');
+}
+
 function renderQuestion() {
   const q = state.question;
-  const maxPoints = getPoints(q, state.progress.streak, q.type === 'spelling' && state.tileMode);
+  const maxPoints = currentQuestionPoints();
   const percent = (state.session.count / ROUND_LENGTH) * 100;
   $('quizPanel').innerHTML = `
-    <div class="quiz-top"><span class="question-counter">${esc(tr('questionCount', { current: state.session.count + 1, total: ROUND_LENGTH }))}</span><span class="question-points">${esc(tr('questionPoints', { points: maxPoints }))}</span></div>
+    <div class="quiz-top"><span class="question-counter">${esc(tr('questionCount', { current: state.session.count + 1, total: ROUND_LENGTH }))}</span><span class="question-points" id="questionPoints">${esc(tr('questionPoints', { points: maxPoints }))}</span></div>
     <div class="progress-track" role="progressbar" aria-label="${esc(tr('sessionLabel', { n: ROUND_LENGTH }))}" aria-valuemin="0" aria-valuemax="${ROUND_LENGTH}" aria-valuenow="${state.session.count}"><div class="progress-fill" style="width:${percent}%"></div></div>
     <div class="game-question-body"><div class="question-meta"><span class="category-tag">${esc(tr(`categories.${q.category}`))}</span><span class="difficulty-tag">${esc(tr('difficulty', { n: q.difficulty }))}</span></div>
     <div class="game-mascot" id="gameMascot" aria-hidden="true">📖</div><div class="question-title-row"><h3 class="question-heading" tabindex="-1" id="questionHeading">${esc(q.prompt)}</h3></div>
     <p class="question-help">${esc(tr(`${q.type}Hint`))}</p>
     ${q.hint ? `<p class="question-clue"><span aria-hidden="true">💡</span> ${esc(q.hint)}</p>` : ''}
+    <div id="explanationControl" class="explanation-control"></div>
     ${inputHTML(q)}
     <div id="feedbackMount" aria-live="polite"></div></div>
     <div class="quiz-actions"><button id="checkAnswer" class="primary-button" type="button" disabled>${esc(tr('check'))} <span aria-hidden="true">↗</span></button><button id="nextAnswer" class="primary-button" type="button" hidden>${esc(tr('next'))}</button></div>`;
@@ -219,6 +258,7 @@ function renderQuestion() {
       });
     });
   }
+  renderExplanationControl();
   $('checkAnswer').addEventListener('click', submitAnswer);
   $('nextAnswer').addEventListener('click', () => {
     if (state.session.count >= ROUND_LENGTH) showSummary();
@@ -247,7 +287,8 @@ function submitAnswer() {
   const q = state.question;
   const correct = isCorrect(q, state.answer);
   const assisted = q.type === 'spelling' && state.tileMode;
-  const points = correct ? getPoints(q, state.progress.streak, assisted) : 0;
+  const points = correct ? getPoints(q, state.progress.streak, assisted, state.explanation.revealed) : 0;
+  state.explanation.awardedXP = points;
   const previousLevel = state.progress.level;
   const previousBadges = state.progress.badges.length;
   state.progress = applyResult(state.progress, { correct, points, difficulty: q.difficulty, maxLevel: maxLevelForPack(state.pack) });
@@ -257,6 +298,7 @@ function submitAnswer() {
   state.session.seen.push(q.id);
   state.session.lastId = q.id;
   state.locked = true;
+  setText('questionPoints', tr('questionPoints', { points }));
   saveProgress(state.language, state.progress);
   renderStats();
 
@@ -265,15 +307,18 @@ function submitAnswer() {
   const fill=$('quizPanel').querySelector('.progress-fill');
   fill.style.width=(state.session.count/ROUND_LENGTH*100)+'%';
   fill.parentElement.setAttribute('aria-valuenow',String(state.session.count));
-  if(correct){celebrate();pulse('xpValue');pulse('streakValue');}
+  if(correct){celebrate();if(points > 0)pulse('xpValue');pulse('streakValue');}
   if(state.progress.level!==previousLevel)pulse('levelValue');
   if(state.progress.badges.length>previousBadges)pulse('badges');
   const answer = correctAnswerText(q);
   const mainFeedback = correct ? esc(tr('earned', { n: points })) : `<strong>${esc(tr('correctLabel', { answer }))}</strong>`;
   $('feedbackMount').innerHTML = `<div class="feedback ${correct ? 'success' : 'retry'}">
     <div class="feedback-title"><span aria-hidden="true">${correct ? '🌟' : '💡'}</span>${esc(tr(correct ? 'correctTitle' : 'wrongTitle'))}</div>
-    <p>${mainFeedback}</p><p><strong>${esc(tr('explanationLabel'))}</strong> ${esc(q.explanation)}</p>
+    <p ${correct ? 'id="earnedFeedback"' : ''}>${mainFeedback}</p>
   </div>`;
+  // Move the same explanation control into feedback (including on mobile).
+  $('feedbackMount').querySelector('.feedback').append($('explanationControl'));
+  renderExplanationControl();
   if(state.progress.level>previousLevel){
     const reward=document.createElement('p');reward.textContent='🏆 '+tr('difficulty',{n:state.progress.level});reward.className='game-pulse';$('feedbackMount').append(reward);
   }
@@ -284,7 +329,7 @@ function submitAnswer() {
   $('nextAnswer').textContent = tr(state.session.count >= ROUND_LENGTH ? 'finish' : 'next');
   announce(tr(correct ? 'correctTitle' : 'wrongTitle'));
   if (window.matchMedia('(max-width:800px)').matches) {
-    // Replace the answered exercise with its explanation rather than stacking two screens.
+    // Replace the answered exercise with feedback; explanation remains opt-in.
     const body = $('quizPanel').querySelector('.game-question-body');
     const feedback = $('feedbackMount');
     [...body.children].forEach(child => { if(child !== feedback && child.id !== 'gameMascot') child.hidden = true; });
