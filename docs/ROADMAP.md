@@ -12,7 +12,7 @@
 - Age bands or curriculum alignment (e.g. primary school grades 1–4), rather than using difficulty alone as a proxy for age.
 - Question tags for curriculum skills and targeted practice modes (`cratimă`, `acord`, etc.).
 - Separate teacher/parent-controlled hints and practice reports without collecting personal data.
-- Optional speech/audio exercises with careful consent, accessibility, and child-data safeguards.
+- Deferred audio: introduce reviewed, dedicated voice-over recordings for questions and answers/explanations when available, with locale-aware asset mapping, playback controls and text fallback. Do not reintroduce browser-generated speech as a fallback. Any future speech assessment requires separate consent, accessibility, and child-data safeguards.
 - Accessibility QA on VoiceOver, TalkBack, keyboard-only navigation, and smaller devices.
 - Optional privacy-preserving PWA/service worker for repeat visits offline.
 

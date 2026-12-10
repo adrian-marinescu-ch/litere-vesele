@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { applyResult, awardRoundBadge, freshProgress, getPoints, isCorrect, normalizeAnswer, selectQuestion, shuffledTiles, validatePack } from '../site/assets/js/engine.js';
+import { applyResult, awardRoundBadge, maxLevelForPack, freshProgress, getPoints, isCorrect, normalizeAnswer, selectQuestion, shuffledTiles, validatePack } from '../site/assets/js/engine.js';
 
 const read = (lang) => JSON.parse(readFileSync(new URL(`../site/content/${lang}.json`, import.meta.url), 'utf8'));
 
@@ -10,7 +10,8 @@ for (const lang of ['ro', 'en']) {
   test(`${lang}: valid and sufficiently varied question bank`, () => {
     assert.equal(validatePack(pack), true);
     assert.ok(pack.questions.length >= 25);
-    assert.deepEqual([...new Set(pack.questions.map((q) => q.difficulty))].sort(), [1,2,3,4,5]);
+    assert.deepEqual([...new Set(pack.questions.map((q) => q.difficulty))].sort((a,b)=>a-b), lang === 'ro' ? [1,2,3,4,5,6,7,8,9,10] : [1,2,3,4,5]);
+    if (lang === 'ro') assert.equal(pack.questions.length, 1000);
     for (const type of ['single','multiple','spelling']) assert.ok(pack.questions.some((q) => q.type === type));
   });
   test(`${lang}: each spelling answer is unambiguous in exact-match checker`, () => {
@@ -58,7 +59,7 @@ test('adaptive level rises after correct streak and falls after 2 mistakes', () 
 test('levels stay within bounds', () => {
   let p = freshProgress();
   for(let i=0;i<30;i++) p=applyResult(p,{correct:true,points:10});
-  assert.equal(p.level,5);
+  assert.equal(p.level,10);
   for(let i=0;i<30;i++) p=applyResult(p,{correct:false});
   assert.equal(p.level,1);
 });
@@ -86,3 +87,6 @@ test('full perfect round earns badge', () => {
   assert.ok(p.badges.includes('perfect'));
   assert.equal(p.completedRounds,1);
 });
+
+test('English cap and legacy progress',()=>{let p=freshProgress();delete p.difficultyCorrect;for(let i=0;i<30;i++)p=applyResult(p,{correct:true,difficulty:5,maxLevel:maxLevelForPack(read('en'))});assert.equal(p.level,5);assert.equal(p.difficultyCorrect[5],30);assert.ok(!p.badges.includes('expert'));});
+test('advanced badges count actual question difficulty',()=>{let p=freshProgress();for(let i=0;i<30;i++)p=applyResult(p,{correct:true,difficulty:1});assert.ok(!p.badges.includes('elite'));for(let i=0;i<25;i++)p=applyResult(p,{correct:true,difficulty:10});assert.ok(p.badges.includes('elite'));assert.ok(p.badges.includes('precision'));});

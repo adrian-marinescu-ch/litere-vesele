@@ -1,0 +1,45 @@
+# Litere Vesele / Happy Letters — Proprietary Software Notice
+
+Copyright © 2026 Adrian Marinescu. All rights reserved.
+
+## Scope
+
+This notice applies to the proprietary application source code (including JavaScript,
+HTML, CSS, application logic, build and deployment configuration, tests and technical
+documentation) and other original project material owned by Adrian Marinescu.
+This software is **not open source**. No MIT, GPL, Apache or other open-source
+license is granted.
+
+The Romanian educational question bank at `site/content/ro.json` is expressly
+excluded from this notice. Its separate rights notice is
+[site/content/ro.LICENSE.md](site/content/ro.LICENSE.md). The question-bank
+copyright and author attribution belong to Carmen Ivanov as designated by the
+project owner, subject to the rights of the original publisher and other lawful
+rightsholders. She acquires no ownership or license in the proprietary software
+by virtue of that attribution or the inclusion of educational content in the
+application. Conversely, this software notice does not grant Adrian Marinescu
+ownership of the Romanian question bank.
+
+Third-party material, if any, remains subject to its own rights and applicable
+license terms.
+
+## Permitted and restricted use
+
+End users may interact with the publicly deployed application as intended for
+personal educational use. Except as required by applicable law, the applicable
+hosting platform's mandatory terms or express written permission from Adrian
+Marinescu, no permission is granted to copy, modify, distribute, sublicense,
+commercialize, republish or create derivative software from the proprietary
+source code. Public visibility is not an open-source license.
+
+No warranty is given beyond rights that cannot lawfully be excluded.
+
+## Informare în limba română
+
+Codul aplicației este proprietar (cod închis), aparține lui Adrian Marinescu și
+nu este distribuit sub o licență open-source. Toate drepturile sunt rezervate,
+cu respectarea drepturilor legale și a termenilor obligatorii ai platformei de
+găzduire. Fișierul `site/content/ro.json` este exclus și are regim juridic
+separat, atribuit autoarei Carmen Ivanov; această atribuire nu îi conferă
+drepturi asupra codului sursă al aplicației. Materialele terților rămân supuse
+propriilor condiții.

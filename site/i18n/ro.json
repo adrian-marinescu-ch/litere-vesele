@@ -63,7 +63,12 @@
     "five": "Super-serie",
     "explorer": "Explorator",
     "master": "Maestru",
-    "perfect": "Rundă perfectă"
+    "perfect": "Rundă perfectă",
+    "expert": "Expert — nivel 8",
+    "legend": "Legendă — nivel 10",
+    "precision": "Precizie — 25 corecte la 7–10",
+    "elite": "Elită — 10 corecte la nivelul 10",
+    "century": "100 de răspunsuri corecte"
   },
   "categories": {
     "hyphen": "Cratimă",
@@ -73,9 +78,6 @@
     "punctuation": "Punctuație",
     "vocabulary": "Vocabular"
   },
-  "listenQuestion": "Ascultă întrebarea",
-  "listenExplanation": "Ascultă explicația",
-  "readAloudPrompt": "Citește și tu propoziția cu voce tare!",
   "navAria": "Navigare principală",
   "homeAria": "Litere Vesele, acasă",
   "statsAria": "Progresul tău",

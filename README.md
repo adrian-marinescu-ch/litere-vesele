@@ -4,17 +4,17 @@ A fully static, multilingual, adaptive spelling and grammar quiz designed for ch
 
 ## What the first version includes
 
-- **67 Romanian questions** across 5 difficulty levels, covering *cratimă*, spelling, Romanian diacritics, grammar, punctuation, and vocabulary.
-- **25 English starter questions** across the same 5 levels, ready to illustrate multilingual support.
+- **1,000 Romanian practice questions** across 10 difficulty levels, covering *cratimă*, spelling, Romanian diacritics, grammar, punctuation, and vocabulary.
+- **25 English starter questions** across 5 levels, ready to illustrate multilingual support.
 - Single-choice, multiple-choice, and exact-text spelling questions. Correct spelling is case-insensitive but requires the correct **hyphens, characters, and diacritics**; surrounding whitespace is ignored.
 - An optional **letter-tile mode** for spelling questions: children can compose the response by tapping *only the shuffled characters in the answer*. The optional hint mode earns 80% of the usual XP.
-- Adaptive difficulty: 3 consecutive correct answers raise the level; every 2 consecutive wrong answers lower it, within levels 1–5.
-- 10-question rounds, XP, streaks, progress, and 5 unlockable badges; no time pressure.
-- Optional browser-based read-aloud for questions/explanations (availability and voice quality depend on the device; it does not assess pronunciation).
+- Adaptive difficulty: 3 consecutive correct answers raise the level; every 2 consecutive wrong answers lower it, within the locale's levels (Romanian 1–10, English 1–5).
+- 10-question rounds, XP, streaks, progress, and up to 10 unlockable badges; no time pressure.
+- Text-only questions and feedback; audio playback is deferred until dedicated voice-over recordings for questions and answers are available.
 - Responsive mobile and desktop layout, keyboard access, semantic controls, and `prefers-reduced-motion` support.
 - Per-language local progress using `localStorage`; no user information is sent to a server.
 
-> **Educational scope:** This first release teaches spelling, orthography, and written grammar. Spoken language and pronunciation require a separate audio/speech stage; text exercises by themselves do not evaluate speaking ability.
+> **Educational scope:** This first release teaches spelling, orthography, and written grammar. Browser-generated speech is deliberately disabled in both languages. Recorded voice-over for questions and answers/explanations is planned separately; text exercises do not evaluate speaking ability.
 
 ## Try it locally
 
@@ -69,7 +69,9 @@ litere-vesele/
 
 ### Adding more Romanian questions
 
-Edit `site/content/ro.json`, add an object to `questions` with a **unique** `id`, one of `difficulty: 1..5`, a category, a clear `prompt`, and a helpful `explanation`. Supported formats:
+See [Question formats](docs/QUESTION_FORMAT.md) for the canonical specification.
+
+Edit `site/content/ro.json`, add an object to `questions` with a **unique** `id`, an integer `difficulty: 1..10`, a category, a clear `prompt`, and a helpful `explanation`. Supported formats:
 
 **Spelling:**
 
@@ -108,7 +110,7 @@ Edit `site/content/ro.json`, add an object to `questions` with a **unique** `id`
 ### Adding a new language
 
 1. Copy `site/i18n/en.json` to `site/i18n/XX.json` and translate **all UI strings**, including category labels and badges.
-2. Create `site/content/XX.json` with `locale: "XX"` and questions written for the language being studied. You can have completely different rules, topics, and question counts per language, but each should cover levels 1–5.
+2. Create `site/content/XX.json` with `locale: "XX"` and questions written for the language being studied. You can have completely different rules, topics, and question counts per language, but each should cover consecutive levels from 1 to its maximum (up to 10).
 3. Add `XX` to the `allowed` set in `site/assets/js/i18n.js`.
 4. Add an `<option value="XX">...</option>` to `#languageSelect` in `site/index.html`.
 5. Update the question validation tests to include the new language. Run `npm test`.
@@ -125,4 +127,9 @@ See [docs/ROADMAP.md](docs/ROADMAP.md). A *real, cross-user* leaderboard cannot 
 
 ## License and content
 
-This MVP is offered as source code for adaptation. Before redistributing publicly, add a license appropriate for the owner and perform editorial review of the questions with a Romanian-language educator.
+This project uses separate, proprietary rights notices:
+
+- **Application source code:** © 2026 Adrian Marinescu. All rights reserved. This is not an open-source project. See [LICENSE](LICENSE).
+- **Romanian question bank** (`site/content/ro.json`): © 2026 Carmen Ivanov. All rights reserved, subject to the rights of the source publisher and other lawful rightsholders. See [the question-bank notice](site/content/ro.LICENSE.md) for attribution, the project-specific permission and the explicit restriction on AI training.
+
+Public visibility does not grant a general right to redistribute or reuse the software or educational content. Confirm the scope of the written permissions and complete educational review before production release.
