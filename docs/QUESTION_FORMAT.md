@@ -46,6 +46,8 @@ answer is a nonempty string, maximum 100 characters (input limit). No options or
 
 Romanian practice bank: original contextual exercises and multi-rule combinations inspired by Carmen Ivanov, *613 greșeli gramaticale în limba română*, and its 50 thematic tests. IDs beginning ro-ci identify the originating exercise/topic references; numeric references are approximate and must be checked against the source before treating them as precise citations. See [the separate rights notice](../site/content/ro.LICENSE.md). Do not upload the book or reuse for model training. Public practice answers are not suitable for ranked/private banks.
 
+Questions supplied directly by Carmen Ivanov (rather than adapted from her book) use stable `ro-ci-chat-NNN` IDs. Preserve the supplied answer key and choices, correcting only obvious presentation or wording errors; distinguish added explanations and difficulty estimates from the author’s supplied text. For multiple answers, make the selection instruction explicit. All direct contributions are covered by the same Romanian question-bank rights notice.
+
 ## Explanation display and scoring
 
 `explanation` remains required, but is hidden by default in both question and feedback views. A player may explicitly reveal it at the cost of all XP for that question. Keep it separate from optional `hint` (unchanged) and the existing letter-tile assistance. This is a practice-only client-side penalty; ranked play requires server-side authorization and accounting.

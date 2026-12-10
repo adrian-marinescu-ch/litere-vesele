@@ -1,0 +1,42 @@
+name: Clean up merged PR branches
+
+on:
+  pull_request_target:
+    branches: [main]
+    types: [closed]
+
+permissions:
+  contents: read
+
+jobs:
+  delete-head:
+    if: github.event.pull_request.merged == true && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: read
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: main
+      - name: Delete unchanged merged feature branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+          HEAD_REF: ${{ github.event.pull_request.head.ref }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+          case "$HEAD_REF" in main|master|gh-pages|develop|development|release|release/*) echo "Preserving long-lived branch"; exit 0;; esac
+          git check-ref-format "refs/heads/$HEAD_REF"
+          default_branch=$(gh api "repos/$GITHUB_REPOSITORY" --jq .default_branch)
+          if [ "$HEAD_REF" = "$default_branch" ]; then exit 0; fi
+          # Never delete a branch referenced by another open PR (head or base).
+          if gh api --paginate "repos/$GITHUB_REPOSITORY/pulls?state=open&per_page=100" |
+             jq -es --arg ref "$HEAD_REF" --arg repo "$GITHUB_REPOSITORY" 'add | any(.[]; (.head.repo.full_name == $repo and .head.ref == $ref) or (.base.repo.full_name == $repo and .base.ref == $ref))' >/dev/null; then
+            echo "Branch still used by an open PR"; exit 0
+          fi
+          current=$(git ls-remote --heads origin "refs/heads/$HEAD_REF" | cut -f1)
+          if [ -z "$current" ]; then echo "Already deleted"; exit 0; fi
+          if [ "$current" != "$HEAD_SHA" ]; then echo "Branch has moved since merge; preserving it"; exit 0; fi
+          # Compare-and-delete: a new push cannot be lost between the check and deletion.
+          git push --force-with-lease="refs/heads/$HEAD_REF:$HEAD_SHA" origin ":refs/heads/$HEAD_REF"

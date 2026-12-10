@@ -130,6 +130,8 @@ function renderStats() {
 }
 
 function freshSession() {
+  // The generated deployment checks for updates without interrupting play.
+  if (window.litereVeseleUpdate?.applyPending()) return;
   state.session = { count: 0, correct: 0, xp: 0, seen: [], lastId: null, explanationsViewed: 0 };
   nextQuestion();
 }
