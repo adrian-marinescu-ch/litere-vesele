@@ -48,6 +48,10 @@ Romanian practice bank: original contextual exercises and multi-rule combination
 
 Questions supplied directly by Carmen Ivanov (rather than adapted from her book) use stable `ro-ci-chat-NNN` IDs. Preserve the supplied answer key and choices, correcting only obvious presentation or wording errors; distinguish added explanations and difficulty estimates from the author’s supplied text. For multiple answers, make the selection instruction explicit. All direct contributions are covered by the same Romanian question-bank rights notice.
 
+## Explanation display and scoring
+
+`explanation` remains required, but is hidden by default in both question and feedback views. A player may explicitly reveal it at the cost of all XP for that question. Keep it separate from optional `hint` (unchanged) and the existing letter-tile assistance. This is a practice-only client-side penalty; ranked play requires server-side authorization and accounting.
+
 ## Verification
 
 Run npm test. Check all unique IDs, option references, language/category coverage, all difficulty levels and exact-match behavior. Editorial review must also verify distractors, explanations, current norms, and semantic uniqueness. Any backend schema/RPC limits must be synchronized separately before importing levels above 5 into online play.

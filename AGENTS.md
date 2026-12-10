@@ -37,6 +37,8 @@ GitHub Pages publishes the generated `dist/` via `.github/workflows/pages.yml`; 
 
 For local development: `npm run serve` (Python 3 HTTP server, port 8000), or `python3 -m http.server 8000 --directory site`. Run `npm test` (Node 20+; CI Node 22), `npm run build`, and `npm run serve:build` to verify deployment layout. Opening files directly via file:// does not work with fetched JSON.
 
+**Explanation rule:** Keep `explanation` hidden until an explicit, localized opt-in before or after grading. Once revealed, the current question yields zero XP; deduct only previously credited XP for that question, exactly once, from lifetime and round totals. Preserve correctness, streak and adaptive level. Never reset reveal state on tile mode changes; reset on the next question. The Explanation Detective badge unlocks at 5 distinct reveals in one 10-question round and has no XP bonus. For future ranked play, keep explanations server-private until a server-authorized reveal/accepted submission and make XP forfeiture authoritative, atomic and idempotent; client-side practice logic is not a trusted ranking mechanism.
+
 ## Content contract
 
 Read [docs/QUESTION_FORMAT.md](docs/QUESTION_FORMAT.md) before generating or editing questions.

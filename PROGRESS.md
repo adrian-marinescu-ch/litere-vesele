@@ -15,3 +15,10 @@ Added 11 questions supplied directly by Carmen Ivanov on 2026-12-10, bringing th
 Branch: fix/versioned-pages-cache. Introduces unique release directories, a no-store cache-busted version manifest check and safe updates before the next quiz round. PRs generate isolated downloadable build artifacts; main deploys the exact validated artifact. Progress and language storage are retained. PR #3 remains separate: reconcile the workflow and extend versioned build support for any new online/admin routes when integrating it. No database or practice bank changes.
 
 Verification: build/version-controller automated tests added; CI and live browser/CDN propagation verification pending. The legacy unversioned page cannot discover an update until it is refreshed normally; do not promise control of browser or CDN cache eviction.
+
+
+## Optional explanations and Explanation Detective badge
+
+Practice branch: feat/optional-explanation-xp. Explanations hidden by default, both before and after answering (RO/EN). Explicit reveal forfeits current-question XP exactly once, including any previously credited XP, and counts toward a badge at 5 distinct reveals in one 10-question round. Correctness, streak, levels and other badges are unchanged; badge grants no XP. New questions reset reveal state, spelling tile toggles do not. Existing progress loads with a default explanation counter. Ranked implementation remains separate in PR #3: server-private explanations, atomic server-scored forfeiture and usage accounting are required before ranked integration. Engine tests and static regression coverage added; browser and CI verification pending.
+
+PR #7 synchronized with the latest main, preserving author-supplied questions, versioned build workflow and automatic update hook. Live previews depend on the trusted publisher on main; CI verification pending.

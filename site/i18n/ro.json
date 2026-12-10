@@ -68,7 +68,8 @@
     "legend": "Legendă — nivel 10",
     "precision": "Precizie — 25 corecte la 7–10",
     "elite": "Elită — 10 corecte la nivelul 10",
-    "century": "100 de răspunsuri corecte"
+    "century": "100 de răspunsuri corecte",
+    "explanationExplorer": "Detectivul explicațiilor — 5 într-o rundă"
   },
   "categories": {
     "hyphen": "Cratimă",
@@ -83,5 +84,10 @@
   "statsAria": "Progresul tău",
   "sidebarAria": "Informații despre progres",
   "skipLink": "Sari la exercițiu",
-  "levelTrackAria": "Niveluri"
+  "levelTrackAria": "Niveluri",
+  "showExplanationCost": "Vezi explicația (−{n} XP)",
+  "showExplanation": "Vezi explicația",
+  "explanationBeforeWarning": "Dacă deschizi explicația, nu mai câștigi XP pentru această întrebare.",
+  "explanationAfterWarning": "Dacă deschizi explicația, renunți la XP câștigate la această întrebare.",
+  "explanationNoXP": "Această întrebare valorează 0 XP."
 }
