@@ -6,6 +6,10 @@ Audio: removed browser speech synthesis and playback controls for both questions
 
 Verification: generation-time counts, ID uniqueness and answer reference checks completed. Static regression checks added for removal of browser speech synthesis, playback controls and obsolete translations. Node CI and mobile browser verification pending. Editorial review against current DOOM and source reference numbering, and publisher permission verification, required before release. Some questions reuse underlying contexts in different formats; not 1,000 independent grammar rules.
 
+## Direct author contribution
+
+Added 11 questions supplied directly by Carmen Ivanov on 2026-12-10, bringing the Romanian practice bank to 1,011 questions (445 single, 302 spelling, 264 multiple). Original answer key preserved; fixed a duplicated phrase in the supat prompt and made the multiple-answer instruction explicit. Explanations and difficulty levels are editorial additions. IDs use ro-ci-chat-001 through ro-ci-chat-011. No changes to the earlier 1,000 questions or English content. Content rights remain governed by site/content/ro.LICENSE.md.
+
 ## Versioned Pages deployment — 2026-12-10
 
 Branch: fix/versioned-pages-cache. Introduces unique release directories, a no-store cache-busted version manifest check and safe updates before the next quiz round. PRs generate isolated downloadable build artifacts; main deploys the exact validated artifact. Progress and language storage are retained. PR #3 remains separate: reconcile the workflow and extend versioned build support for any new online/admin routes when integrating it. No database or practice bank changes.

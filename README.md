@@ -4,7 +4,7 @@ A fully static, multilingual, adaptive spelling and grammar quiz designed for ch
 
 ## What the first version includes
 
-- **1,000 Romanian practice questions** across 10 difficulty levels, covering *cratimă*, spelling, Romanian diacritics, grammar, punctuation, and vocabulary.
+- **1,011 Romanian practice questions** (including 11 supplied directly by Carmen Ivanov) across 10 difficulty levels, covering *cratimă*, spelling, Romanian diacritics, grammar, punctuation, and vocabulary.
 - **25 English starter questions** across 5 levels, ready to illustrate multilingual support.
 - Single-choice, multiple-choice, and exact-text spelling questions. Correct spelling is case-insensitive but requires the correct **hyphens, characters, and diacritics**; surrounding whitespace is ignored.
 - An optional **letter-tile mode** for spelling questions: children can compose the response by tapping *only the shuffled characters in the answer*. The optional hint mode earns 80% of the usual XP.
