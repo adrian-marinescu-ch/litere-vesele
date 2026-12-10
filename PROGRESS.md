@@ -9,3 +9,9 @@ Verification: generation-time counts, ID uniqueness and answer reference checks 
 ## Direct author contribution
 
 Added 11 questions supplied directly by Carmen Ivanov on 2026-12-10, bringing the Romanian practice bank to 1,011 questions (445 single, 302 spelling, 264 multiple). Original answer key preserved; fixed a duplicated phrase in the supat prompt and made the multiple-answer instruction explicit. Explanations and difficulty levels are editorial additions. IDs use ro-ci-chat-001 through ro-ci-chat-011. No changes to the earlier 1,000 questions or English content. Content rights remain governed by site/content/ro.LICENSE.md.
+
+## Versioned Pages deployment — 2026-12-10
+
+Branch: fix/versioned-pages-cache. Introduces unique release directories, a no-store cache-busted version manifest check and safe updates before the next quiz round. PRs generate isolated downloadable build artifacts; main deploys the exact validated artifact. Progress and language storage are retained. PR #3 remains separate: reconcile the workflow and extend versioned build support for any new online/admin routes when integrating it. No database or practice bank changes.
+
+Verification: build/version-controller automated tests added; CI and live browser/CDN propagation verification pending. The legacy unversioned page cannot discover an update until it is refreshed normally; do not promise control of browser or CDN cache eviction.

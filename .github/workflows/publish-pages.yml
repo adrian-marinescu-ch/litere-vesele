@@ -1,0 +1,67 @@
+name: Publish Pages and PR previews
+
+on:
+  workflow_run:
+    workflows: [Validate and deploy to GitHub Pages]
+    types: [completed]
+  pull_request_target:
+    branches: [main]
+    types: [closed]
+  workflow_dispatch:
+  schedule:
+    - cron: '17 3 * * 1'
+
+permissions:
+  contents: read
+
+# All events reconcile the complete open-PR set. Pending runs may be
+# coalesced without dropping a preview or a cleanup event.
+concurrency:
+  group: pages-publisher
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main' && (github.event_name != 'workflow_run' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_repository.full_name == github.repository && (github.event.workflow_run.event == 'pull_request' || github.event.workflow_run.head_branch == 'main')))
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: write
+      pages: write
+      id-token: write
+      pull-requests: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    env:
+      GH_TOKEN: ${{ github.token }}
+      STATE_DIR: ${{ runner.temp }}/lv-pages-state
+      PUBLISH_PLAN: ${{ runner.temp }}/lv-pages-plan.json
+    steps:
+      # Always run trusted default-branch code, never PR code or artifact code.
+      - uses: actions/checkout@v6
+        with:
+          ref: main
+          persist-credentials: false
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+      - name: Reconcile production and open pull requests
+        run: python3 scripts/publish-pages.py assemble
+      - name: Save recovery snapshot
+        uses: actions/upload-artifact@v4
+        with:
+          name: lv-pages-state-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ env.STATE_DIR }}
+          retention-days: 30
+          include-hidden-files: true
+      - name: Upload combined site
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: ${{ env.STATE_DIR }}/site
+      - name: Deploy production and previews
+        id: deployment
+        uses: actions/deploy-pages@v4
+      - name: Update preview links and remove superseded artifacts
+        env:
+          PAGES_URL: ${{ steps.deployment.outputs.page_url }}
+        run: python3 scripts/publish-pages.py finalize
