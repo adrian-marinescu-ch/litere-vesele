@@ -20070,6 +20070,258 @@
         "3",
         "4"
       ]
+    },
+    {
+      "id": "ro-ci-chat-001",
+      "type": "single",
+      "difficulty": 5,
+      "category": "vocabulary",
+      "prompt": "Ce este un patrihoț?",
+      "explanation": "Patrihoț desemnează, în sens ironic, un fals patriot.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Hoț de țară"
+        },
+        {
+          "id": "b",
+          "text": "Specie de fag de munte"
+        },
+        {
+          "id": "c",
+          "text": "Fals patriot"
+        }
+      ],
+      "correct": "c"
+    },
+    {
+      "id": "ro-ci-chat-002",
+      "type": "single",
+      "difficulty": 5,
+      "category": "vocabulary",
+      "prompt": "Ce sunt deceurile?",
+      "explanation": "Deceurile sunt întrebări, în special cele formulate cu «de ce?».",
+      "options": [
+        {
+          "id": "a",
+          "text": "Niște veceuri în formă de D"
+        },
+        {
+          "id": "b",
+          "text": "Întrebări"
+        },
+        {
+          "id": "c",
+          "text": "O mulțime de semne de întrebare construite din lemn."
+        }
+      ],
+      "correct": "b"
+    },
+    {
+      "id": "ro-ci-chat-003",
+      "type": "single",
+      "difficulty": 5,
+      "category": "grammar",
+      "prompt": "Ce parte de vorbire este „supat”?",
+      "explanation": "Supat este un substantiv neutru din registrul popular: un supat, două supaturi. Denumește spațiul de sub pat.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Adjectiv"
+        },
+        {
+          "id": "b",
+          "text": "Adverb"
+        },
+        {
+          "id": "c",
+          "text": "Substantiv"
+        }
+      ],
+      "correct": "c"
+    },
+    {
+      "id": "ro-ci-chat-004",
+      "type": "single",
+      "difficulty": 3,
+      "category": "grammar",
+      "prompt": "Care este pluralul cuvântului „viscol”?",
+      "explanation": "Pluralul normat al substantivului neutru viscol este viscole.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Viscole"
+        },
+        {
+          "id": "b",
+          "text": "Viscoluri"
+        }
+      ],
+      "correct": "a"
+    },
+    {
+      "id": "ro-ci-chat-005",
+      "type": "single",
+      "difficulty": 2,
+      "category": "spelling",
+      "prompt": "Alege forma corectă a cuvântului:",
+      "explanation": "Forma literară de singular este țurțur, cu pluralul țurțuri.",
+      "options": [
+        {
+          "id": "a",
+          "text": "țurțure"
+        },
+        {
+          "id": "b",
+          "text": "țurțur"
+        }
+      ],
+      "correct": "b"
+    },
+    {
+      "id": "ro-ci-chat-006",
+      "type": "single",
+      "difficulty": 2,
+      "category": "grammar",
+      "prompt": "Predicatul este o parte principală de:",
+      "explanation": "Predicatul este o parte principală de propoziție, nu o parte de vorbire.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Propoziție"
+        },
+        {
+          "id": "b",
+          "text": "Vorbire"
+        },
+        {
+          "id": "c",
+          "text": "Acțiune"
+        }
+      ],
+      "correct": "a"
+    },
+    {
+      "id": "ro-ci-chat-007",
+      "type": "single",
+      "difficulty": 5,
+      "category": "spelling",
+      "prompt": "Despărțirea corectă în silabe a cuvântului „sculptură” este:",
+      "explanation": "Grupul consonantic lpt este o excepție: despărțirea se face după a doua consoană (lp).",
+      "options": [
+        {
+          "id": "a",
+          "text": "scul-ptu-ră"
+        },
+        {
+          "id": "b",
+          "text": "sculp-tu-ră"
+        },
+        {
+          "id": "c",
+          "text": "sculpt-u-ră"
+        }
+      ],
+      "correct": "b"
+    },
+    {
+      "id": "ro-ci-chat-008",
+      "type": "single",
+      "difficulty": 4,
+      "category": "spelling",
+      "prompt": "Cum despărțim în silabe substantivul „canion”?",
+      "explanation": "În canion, secvența ion face parte din aceeași silabă cu n: ca-nion.",
+      "options": [
+        {
+          "id": "a",
+          "text": "ca-ni-on"
+        },
+        {
+          "id": "b",
+          "text": "can-ion"
+        },
+        {
+          "id": "c",
+          "text": "ca-nion"
+        }
+      ],
+      "correct": "c"
+    },
+    {
+      "id": "ro-ci-chat-009",
+      "type": "single",
+      "difficulty": 5,
+      "category": "grammar",
+      "prompt": "În propoziția „Ana are de făcut două teme pentru mâine”, verbul „a face” este la modul:",
+      "explanation": "Construcția de făcut conține supinul verbului a face, o formă verbală nepersonală.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Conjunctiv"
+        },
+        {
+          "id": "b",
+          "text": "Participiu"
+        },
+        {
+          "id": "c",
+          "text": "Supin"
+        }
+      ],
+      "correct": "c"
+    },
+    {
+      "id": "ro-ci-chat-010",
+      "type": "single",
+      "difficulty": 5,
+      "category": "vocabulary",
+      "prompt": "Cuvintele care se scriu identic, dar se pronunță diferit sunt:",
+      "explanation": "Omografele au aceeași grafie, dar pot avea pronunțări diferite, de exemplu prin poziția accentului.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Omofone"
+        },
+        {
+          "id": "b",
+          "text": "Paronime"
+        },
+        {
+          "id": "c",
+          "text": "Omografe"
+        }
+      ],
+      "correct": "c"
+    },
+    {
+      "id": "ro-ci-chat-011",
+      "type": "multiple",
+      "difficulty": 4,
+      "category": "vocabulary",
+      "prompt": "Care sunt antonimele cuvântului „variabil”? Selectează toate variantele corecte.",
+      "explanation": "Constant și invariabil exprimă, în acest context, lipsa variației. Schimbător este un sinonim al lui variabil.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Comestibil"
+        },
+        {
+          "id": "b",
+          "text": "Constant"
+        },
+        {
+          "id": "c",
+          "text": "Schimbător"
+        },
+        {
+          "id": "d",
+          "text": "Invariabil"
+        }
+      ],
+      "correct": [
+        "b",
+        "d"
+      ]
     }
   ]
 }

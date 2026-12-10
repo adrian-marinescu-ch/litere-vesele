@@ -5,3 +5,7 @@ Branch: feat/romanian-grammar-practice-bank. Replaces 67 Romanian practice quest
 Audio: removed browser speech synthesis and playback controls for both questions and feedback in RO and EN. Dedicated recorded voice-over for questions and answers/explanations is deferred; preserve keyboard and screen-reader access. PR #3 must not reintroduce browser-generated speech when integrated.
 
 Verification: generation-time counts, ID uniqueness and answer reference checks completed. Static regression checks added for removal of browser speech synthesis, playback controls and obsolete translations. Node CI and mobile browser verification pending. Editorial review against current DOOM and source reference numbering, and publisher permission verification, required before release. Some questions reuse underlying contexts in different formats; not 1,000 independent grammar rules.
+
+## Direct author contribution
+
+Added 11 questions supplied directly by Carmen Ivanov on 2026-12-10, bringing the Romanian practice bank to 1,011 questions (445 single, 302 spelling, 264 multiple). Original answer key preserved; fixed a duplicated phrase in the supat prompt and made the multiple-answer instruction explicit. Explanations and difficulty levels are editorial additions. IDs use ro-ci-chat-001 through ro-ci-chat-011. No changes to the earlier 1,000 questions or English content. Content rights remain governed by site/content/ro.LICENSE.md.
