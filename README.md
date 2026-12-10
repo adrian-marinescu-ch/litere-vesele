@@ -10,11 +10,11 @@ A fully static, multilingual, adaptive spelling and grammar quiz designed for ch
 - An optional **letter-tile mode** for spelling questions: children can compose the response by tapping *only the shuffled characters in the answer*. The optional hint mode earns 80% of the usual XP.
 - Adaptive difficulty: 3 consecutive correct answers raise the level; every 2 consecutive wrong answers lower it, within the locale's levels (Romanian 1–10, English 1–5).
 - 10-question rounds, XP, streaks, progress, and up to 10 unlockable badges; no time pressure.
-- Optional browser-based read-aloud for questions/explanations (availability and voice quality depend on the device; it does not assess pronunciation).
+- Text-only questions and feedback; audio playback is deferred until dedicated voice-over recordings for questions and answers are available.
 - Responsive mobile and desktop layout, keyboard access, semantic controls, and `prefers-reduced-motion` support.
 - Per-language local progress using `localStorage`; no user information is sent to a server.
 
-> **Educational scope:** This first release teaches spelling, orthography, and written grammar. Spoken language and pronunciation require a separate audio/speech stage; text exercises by themselves do not evaluate speaking ability.
+> **Educational scope:** This first release teaches spelling, orthography, and written grammar. Browser-generated speech is deliberately disabled in both languages. Recorded voice-over for questions and answers/explanations is planned separately; text exercises do not evaluate speaking ability.
 
 ## Try it locally
 

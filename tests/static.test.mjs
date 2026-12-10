@@ -43,3 +43,14 @@ test('browser assets contain no mandatory third party runtime scripts', () => {
   assert.ok(html.includes('href="./assets/styles.css"'));
   assert.ok(!html.includes('https://'), 'No external asset references');
 });
+
+test('quiz audio is deferred until dedicated voice-over is available', () => {
+  const js=readFileSync(new URL('assets/js/main.js',root),'utf8');
+  const css=readFileSync(new URL('assets/styles.css',root),'utf8');
+  const html=readFileSync(new URL('index.html',root),'utf8');
+  assert.doesNotMatch(js+html, /speechSynthesis|SpeechSynthesisUtterance|speakQuestion|speakExplanation|listen-button|readAloudPrompt/);
+  assert.doesNotMatch(css, /listen-button|read-aloud-tip/);
+  for(const ui of [ro,en]) for(const key of ['listenQuestion','listenExplanation','readAloudPrompt']) assert.ok(!Object.hasOwn(ui,key));
+  assert.match(js, /screenReaderStatus/);
+  assert.match(js, /aria-live="polite"/);
+});

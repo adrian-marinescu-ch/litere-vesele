@@ -78,9 +78,6 @@
     "punctuation": "Punctuation",
     "vocabulary": "Vocabulary"
   },
-  "listenQuestion": "Listen to the question",
-  "listenExplanation": "Listen to the explanation",
-  "readAloudPrompt": "Try reading the sentence out loud!",
   "navAria": "Main navigation",
   "homeAria": "Happy Letters, home",
   "statsAria": "Your progress",

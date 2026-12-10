@@ -8,7 +8,7 @@ Repository: `adrian-marinescu-ch/litere-vesele`. Default branch: `main`. Public 
 
 ## Product and UX requirements
 
-Litere Vesele / Happy Letters is a multilingual educational game for children, initially Romanian, with English extensibility. It teaches written spelling, hyphenation, diacritics, grammar, punctuation and vocabulary. Read-aloud is optional; do not claim pronunciation assessment without implementing it.
+Litere Vesele / Happy Letters is a multilingual educational game for children, initially Romanian, with English extensibility. It teaches written spelling, hyphenation, diacritics, grammar, punctuation and vocabulary. Keep gameplay text-only until dedicated, reviewed voice-over recordings for questions and answers/explanations are available. Do not reintroduce browser-generated speech or playback controls as a fallback without owner approval. Preserve screen-reader accessibility; do not claim pronunciation assessment without implementing it.
 
 - Keep gameplay accessible without an account. Local practice and authenticated online progress are separate; never silently upload or promote existing guest XP into competitive scores.
 - Mobile-first, playful icon-led UI, tactile answers, mascot, positive feedback, progress animations and rewards. Use translated visible instructions and accessible names for icons; support keyboard/screen reader interaction and reduced motion.

@@ -38,16 +38,6 @@ function esc(value) {
 function tr(key, params) { return translate(state.ui, key, params); }
 function setText(id, value) { const el = $(id); if (el) el.textContent = value; }
 function announce(text) { setText('screenReaderStatus', text); }
-function canSpeak() { return typeof window.speechSynthesis !== 'undefined' && typeof window.SpeechSynthesisUtterance === 'function'; }
-function stopSpeaking() { if (canSpeak()) window.speechSynthesis.cancel(); }
-function speak(text) {
-  if (!canSpeak()) return;
-  stopSpeaking();
-  const utterance = new window.SpeechSynthesisUtterance(text.replace(/_{3,}/g, state.language === 'ro' ? 'spațiu liber' : 'blank'));
-  utterance.lang = state.language === 'ro' ? 'ro-RO' : 'en-US';
-  utterance.rate = 0.9;
-  window.speechSynthesis.speak(utterance);
-}
 
 
 // Safari's visual viewport also tracks the software keyboard.
@@ -143,7 +133,6 @@ function freshSession() {
 }
 
 function nextQuestion() {
-  stopSpeaking();
   const q = selectQuestion(state.pack.questions, state.progress.level, state.session.seen, state.session.lastId);
   if (!q) { showError(new Error('No questions found')); return; }
   state.question = q;
@@ -181,14 +170,13 @@ function renderQuestion() {
     <div class="quiz-top"><span class="question-counter">${esc(tr('questionCount', { current: state.session.count + 1, total: ROUND_LENGTH }))}</span><span class="question-points">${esc(tr('questionPoints', { points: maxPoints }))}</span></div>
     <div class="progress-track" role="progressbar" aria-label="${esc(tr('sessionLabel', { n: ROUND_LENGTH }))}" aria-valuemin="0" aria-valuemax="${ROUND_LENGTH}" aria-valuenow="${state.session.count}"><div class="progress-fill" style="width:${percent}%"></div></div>
     <div class="game-question-body"><div class="question-meta"><span class="category-tag">${esc(tr(`categories.${q.category}`))}</span><span class="difficulty-tag">${esc(tr('difficulty', { n: q.difficulty }))}</span></div>
-    <div class="game-mascot" id="gameMascot" aria-hidden="true">📖</div><div class="question-title-row"><h3 class="question-heading" tabindex="-1" id="questionHeading">${esc(q.prompt)}</h3>${canSpeak() ? `<button type="button" class="listen-button" id="speakQuestion" aria-label="${esc(tr('listenQuestion'))}" title="${esc(tr('listenQuestion'))}">🔊 <span>${esc(tr('listenQuestion'))}</span></button>` : ''}</div>
+    <div class="game-mascot" id="gameMascot" aria-hidden="true">📖</div><div class="question-title-row"><h3 class="question-heading" tabindex="-1" id="questionHeading">${esc(q.prompt)}</h3></div>
     <p class="question-help">${esc(tr(`${q.type}Hint`))}</p>
     ${q.hint ? `<p class="question-clue"><span aria-hidden="true">💡</span> ${esc(q.hint)}</p>` : ''}
     ${inputHTML(q)}
     <div id="feedbackMount" aria-live="polite"></div></div>
     <div class="quiz-actions"><button id="checkAnswer" class="primary-button" type="button" disabled>${esc(tr('check'))} <span aria-hidden="true">↗</span></button><button id="nextAnswer" class="primary-button" type="button" hidden>${esc(tr('next'))}</button></div>`;
 
-  $('speakQuestion')?.addEventListener('click', () => speak(q.prompt));
 
   if (q.type === 'spelling') {
     $('spellingInput').addEventListener('input', (e) => { state.answer = e.target.value; updateCheckAvailability(); });
@@ -284,13 +272,11 @@ function submitAnswer() {
   const mainFeedback = correct ? esc(tr('earned', { n: points })) : `<strong>${esc(tr('correctLabel', { answer }))}</strong>`;
   $('feedbackMount').innerHTML = `<div class="feedback ${correct ? 'success' : 'retry'}">
     <div class="feedback-title"><span aria-hidden="true">${correct ? '🌟' : '💡'}</span>${esc(tr(correct ? 'correctTitle' : 'wrongTitle'))}</div>
-    <p>${mainFeedback}</p><p><strong>${esc(tr('explanationLabel'))}</strong> ${esc(q.explanation)}</p><p class="read-aloud-tip">${esc(tr('readAloudPrompt'))}</p>
-    ${canSpeak() ? `<button type="button" class="listen-button" id="speakExplanation" aria-label="${esc(tr('listenExplanation'))}" title="${esc(tr('listenExplanation'))}">🔊</button>` : ''}
+    <p>${mainFeedback}</p><p><strong>${esc(tr('explanationLabel'))}</strong> ${esc(q.explanation)}</p>
   </div>`;
   if(state.progress.level>previousLevel){
     const reward=document.createElement('p');reward.textContent='🏆 '+tr('difficulty',{n:state.progress.level});reward.className='game-pulse';$('feedbackMount').append(reward);
   }
-  $('speakExplanation')?.addEventListener('click', () => speak(q.explanation));
   $('quizPanel').querySelectorAll('input').forEach((input) => { input.disabled = true; });
   $('quizPanel').querySelectorAll('[data-tile], #undoTile, #clearTiles').forEach((b) => { b.disabled = true; });
   $('checkAnswer').hidden = true;
@@ -307,7 +293,6 @@ function submitAnswer() {
 }
 
 function showSummary() {
-  stopSpeaking();
   state.progress = awardRoundBadge(state.progress, state.session);
   saveProgress(state.language, state.progress);
   renderStats();
@@ -331,7 +316,6 @@ function showError(error) {
 }
 
 async function switchLanguage(code) {
-  stopSpeaking();
   const dropdown = $('languageSelect');
   dropdown.disabled = true;
   try {
