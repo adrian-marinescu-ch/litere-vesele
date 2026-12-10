@@ -27,6 +27,8 @@ lawful rightsholders are expressly reserved. No transfer or waiver of those
 rights is asserted. The project owner must verify that the required permission
 covers the intended publication and platform terms before production release.
 
+The bank also includes 11 questions supplied directly by Carmen Ivanov to the project owner on 10 December 2026 (IDs `ro-ci-chat-001` through `ro-ci-chat-011`). These contributions remain subject to this same rights notice, including the project-specific scope and the restriction on AI training. Their inclusion does not extend the author’s rights to the software or imply that they were taken from the published book.
+
 ## Restrictions
 
 No general public, open-content or Creative Commons license is granted. Except

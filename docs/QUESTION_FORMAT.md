@@ -46,6 +46,8 @@ answer is a nonempty string, maximum 100 characters (input limit). No options or
 
 Romanian practice bank: original contextual exercises and multi-rule combinations inspired by Carmen Ivanov, *613 greșeli gramaticale în limba română*, and its 50 thematic tests. IDs beginning ro-ci identify the originating exercise/topic references; numeric references are approximate and must be checked against the source before treating them as precise citations. See [the separate rights notice](../site/content/ro.LICENSE.md). Do not upload the book or reuse for model training. Public practice answers are not suitable for ranked/private banks.
 
+Questions supplied directly by Carmen Ivanov (rather than adapted from her book) use stable `ro-ci-chat-NNN` IDs. Preserve the supplied answer key and choices, correcting only obvious presentation or wording errors; distinguish added explanations and difficulty estimates from the author’s supplied text. For multiple answers, make the selection instruction explicit. All direct contributions are covered by the same Romanian question-bank rights notice.
+
 ## Verification
 
 Run npm test. Check all unique IDs, option references, language/category coverage, all difficulty levels and exact-match behavior. Editorial review must also verify distractors, explanations, current norms, and semantic uniqueness. Any backend schema/RPC limits must be synchronized separately before importing levels above 5 into online play.
