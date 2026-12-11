@@ -28,7 +28,7 @@ def question(kind, long=False):
         "explanation": ("Aceasta este o explicație de test pentru un enunț. " * 12).strip(),
     }
     if kind == "spelling":
-        q["answer"] = "extraordinar" if not long else "extraordinar" * 4
+        q["answer"] = "extraordinar" if not long else "extraordinar" * 8
     else:
         q["options"] = [{"id": str(i), "text": ("Varianta " + str(i) + ": " +
                          "un enunț de test cu mai multe cuvinte și diacritice. " *
@@ -118,7 +118,7 @@ def choices(browser, url, width, height, kind):
 def keyboard_and_tiles(browser, url):
     context, page, errors = open_game(browser, url, 390, 844, question("spelling", long=True))
     try:
-        page.locator("#spellingInput").fill("extraordinar" * 4)
+        page.locator("#spellingInput").fill("extraordinar" * 8)
         page.locator("#spellingInput").focus()
         # Emulated keyboard: the usable viewport is reduced to 340px.
         page.set_viewport_size({"width": 390, "height": 340})
