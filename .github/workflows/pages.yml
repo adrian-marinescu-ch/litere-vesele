@@ -16,7 +16,8 @@ concurrency:
 
 jobs:
   validate:
-    runs-on: ubuntu-latest
+    # Pin a host supported by the Playwright browser/dependency installer.
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v6
         with:
