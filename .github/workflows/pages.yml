@@ -16,7 +16,8 @@ concurrency:
 
 jobs:
   validate:
-    runs-on: ubuntu-latest
+    # Pin a host supported by the Playwright browser/dependency installer.
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v6
         with:
@@ -30,6 +31,16 @@ jobs:
         run: python3 -m unittest discover -s tests -p 'test_pages_*.py'
       - name: Build versioned site
         run: npm run build
+      - name: Set up Python for browser regression
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install browser test dependencies
+        run: |
+          python -m pip install playwright==1.56.0
+          python -m playwright install --with-deps chromium webkit
+      - name: Test mobile layout in Chromium and WebKit
+        run: python tests/mobile_layout_browser.py dist
       - name: Package validated build
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' || github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
         env:
