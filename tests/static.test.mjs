@@ -65,3 +65,17 @@ test('explanation is opt-in before and after grading with translated cost messag
   for (const ui of [ro,en]) for (const key of ['showExplanationCost','showExplanation','explanationBeforeWarning','explanationAfterWarning','explanationNoXP']) assert.equal(typeof ui[key],'string');
   for (const ui of [ro,en]) assert.equal(typeof ui.badges.explanationExplorer,'string');
 });
+
+test('mobile layout keeps the question scroller separate from persistent actions', () => {
+  const js=readFileSync(new URL('assets/js/main.js',root),'utf8');
+  const css=readFileSync(new URL('assets/styles.css',root),'utf8');
+  assert.match(css, /\.content-grid\{\s*display:grid;grid-template-columns:minmax\(0,1fr\);grid-template-rows:minmax\(0,1fr\);\s*align-items:stretch/);
+  assert.match(css, /\.quiz-panel:has\(>\.game-question-body\)\{grid-template-rows:auto auto minmax\(0,1fr\) auto\}/);
+  assert.match(css, /\.game-question-body,\.summary,\.sidebar,\.loading,\.error-message\{\s*min-height:0;min-width:0;overflow-y:auto/);
+  assert.match(css, /\.game-nav\{\s*position:static;display:flex/);
+  assert.doesNotMatch(css, /\.game-nav\{position:fixed/);
+  assert.match(js, /id="feedbackMount" aria-live="polite"><\/div><\/div>\s*<div class="quiz-actions">/);
+  assert.match(js, /<\/div><div class="quiz-actions"><button class="primary-button" id="newRound"/);
+  assert.match(js, /visualViewport\?\.addEventListener\('scroll', syncGameViewport\)/);
+  assert.match(js, /enterkeyhint="send"/);
+});

@@ -42,13 +42,33 @@ function setText(id, value) { const el = $(id); if (el) el.textContent = value; 
 function announce(text) { setText('screenReaderStatus', text); }
 
 
-// Safari's visual viewport also tracks the software keyboard.
+// Keep JS navigation, keyboard handling and CSS on the same breakpoint,
+// including touch phones whose landscape width is greater than 800px.
+const MOBILE_GAME_QUERY = '(max-width:800px), (max-width:1024px) and (hover:none) and (pointer:coarse)';
+const mobileGame = window.matchMedia(MOBILE_GAME_QUERY);
+
+// The visual viewport follows the software keyboard and Safari's toolbars.
+// Do not resize/reposition the page in response to accessibility pinch zoom.
 function syncGameViewport() {
-  const height = window.visualViewport?.height ?? window.innerHeight;
-  document.documentElement.style.setProperty('--game-viewport', Math.floor(height) + 'px');
+  const viewport = window.visualViewport;
+  const zoomed = (viewport?.scale ?? 1) > 1.01;
+  const height = zoomed ? window.innerHeight : (viewport?.height ?? window.innerHeight);
+  const offset = zoomed ? 0 : (viewport?.offsetTop ?? 0);
+  const root = document.documentElement;
+  const typing = document.activeElement?.id === 'spellingInput' && !document.activeElement.readOnly;
+  root.style.setProperty('--game-viewport', Math.floor(height) + 'px');
+  root.style.setProperty('--game-viewport-offset', Math.max(0, Math.floor(offset)) + 'px');
+  root.classList.toggle('game-short', height <= 620);
+  root.classList.toggle('game-tiny', height <= 410);
+  root.classList.toggle('game-keyboard', mobileGame.matches && !zoomed && typing &&
+    (height < 500 || window.innerHeight - height > 100));
 }
 window.addEventListener('resize', syncGameViewport);
 window.visualViewport?.addEventListener('resize', syncGameViewport);
+window.visualViewport?.addEventListener('scroll', syncGameViewport);
+document.addEventListener('focusin', syncGameViewport);
+document.addEventListener('focusout', () => requestAnimationFrame(syncGameViewport));
+mobileGame.addEventListener('change', syncGameViewport);
 syncGameViewport();
 
 function setupGameNav() {
@@ -64,7 +84,7 @@ function setupGameNav() {
   nav.innerHTML = labels.map((label,i)=>'<button type="button" aria-pressed="'+(i===0)+'"><span aria-hidden="true" style="font-size:24px">'+icons[i]+'</span><span>'+label+'</span></button>').join('');
   const sections = [document.querySelector('.quiz-wrap'),document.querySelector('.journey-card'),document.querySelector('.badges-card'),document.querySelector('.privacy-row')];
   function select(index) {
-    const mobile = window.matchMedia('(max-width:800px)').matches;
+    const mobile = mobileGame.matches;
     sections.forEach((section,i)=>{section.hidden=mobile && i!==index;});
     $('sidebar').hidden=mobile && index===0;
     nav.querySelectorAll('button').forEach((b,i)=>b.setAttribute('aria-pressed',String(i===index)));
@@ -73,7 +93,7 @@ function setupGameNav() {
   }
   nav.querySelectorAll('button').forEach((b,i)=>b.addEventListener('click',()=>select(i)));
   if (!nav.dataset.ready) {
-    window.matchMedia('(max-width:800px)').addEventListener('change',()=>nav.querySelector('button').click());
+    mobileGame.addEventListener('change',()=>nav.querySelector('button').click());
     nav.dataset.ready='true';
   }
   select(0);
@@ -158,7 +178,7 @@ function inputHTML(q) {
   }
   return `<div class="spelling-area">
     <label class="spelling-label" for="spellingInput">${esc(tr('inputLabel'))}</label>
-    <input class="spelling-input" id="spellingInput" type="text" inputmode="text" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="${esc(tr('inputPlaceholder'))}" ${state.tileMode ? 'readonly' : ''} maxlength="100" aria-describedby="assistHelp"/>
+    <input class="spelling-input" id="spellingInput" type="text" inputmode="text" enterkeyhint="send" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="${esc(tr('inputPlaceholder'))}" ${state.tileMode ? 'readonly' : ''} maxlength="100" aria-describedby="assistHelp"/>
     <div class="assist-row"><label class="assist-label"><input id="tileModeCheckbox" type="checkbox" ${state.tileMode ? 'checked' : ''}/>${esc(tr('assistLabel'))}</label><span class="assist-description" id="assistHelp">${esc(tr('assistDescription'))}</span></div>
     ${state.tileMode ? `<div class="tile-grid" id="tileGrid" role="group" aria-label="${esc(tr('assistLabel'))}">
       ${state.tiles.map((tile) => `<button type="button" class="letter-tile" data-tile="${tile.index}" aria-label="${esc(tile.letter === '-' ? (state.language === 'ro' ? 'cratimă' : 'hyphen') : tile.letter)}">${esc(tile.letter)}</button>`).join('')}
@@ -198,6 +218,7 @@ function openExplanation() {
   if ($('earnedFeedback')) setText('earnedFeedback', tr('earned', { n: 0 }));
   renderExplanationControl();
   $('revealedExplanation')?.focus({ preventScroll: true });
+  if (mobileGame.matches) $('revealedExplanation')?.scrollIntoView({ block: 'nearest' });
   announce(tr('explanationNoXP'));
   if (state.progress.badges.length > previousBadges) pulse('badges');
 }
@@ -213,14 +234,20 @@ function renderQuestion() {
     <div class="game-mascot" id="gameMascot" aria-hidden="true">📖</div><div class="question-title-row"><h3 class="question-heading" tabindex="-1" id="questionHeading">${esc(q.prompt)}</h3></div>
     <p class="question-help">${esc(tr(`${q.type}Hint`))}</p>
     ${q.hint ? `<p class="question-clue"><span aria-hidden="true">💡</span> ${esc(q.hint)}</p>` : ''}
-    <div id="explanationControl" class="explanation-control"></div>
     ${inputHTML(q)}
+    <div id="explanationControl" class="explanation-control"></div>
     <div id="feedbackMount" aria-live="polite"></div></div>
     <div class="quiz-actions"><button id="checkAnswer" class="primary-button" type="button" disabled>${esc(tr('check'))} <span aria-hidden="true">↗</span></button><button id="nextAnswer" class="primary-button" type="button" hidden>${esc(tr('next'))}</button></div>`;
 
 
   if (q.type === 'spelling') {
     $('spellingInput').addEventListener('input', (e) => { state.answer = e.target.value; updateCheckAvailability(); });
+    $('spellingInput').addEventListener('keydown', (event) => {
+      if (event.key === 'Enter' && !event.isComposing && !$('spellingInput').readOnly) {
+        event.preventDefault();
+        submitAnswer();
+      }
+    });
     $('tileModeCheckbox').addEventListener('change', (e) => {
       state.tileMode = e.target.checked;
       saveSettings({ tileMode: state.tileMode });
@@ -330,13 +357,13 @@ function submitAnswer() {
   $('nextAnswer').hidden = false;
   $('nextAnswer').textContent = tr(state.session.count >= ROUND_LENGTH ? 'finish' : 'next');
   announce(tr(correct ? 'correctTitle' : 'wrongTitle'));
-  if (window.matchMedia('(max-width:800px)').matches) {
-    // Replace the answered exercise with feedback; explanation remains opt-in.
-    const body = $('quizPanel').querySelector('.game-question-body');
-    const feedback = $('feedbackMount');
-    [...body.children].forEach(child => { if(child !== feedback && child.id !== 'gameMascot') child.hidden = true; });
-    body.scrollTop = 0;
-  }
+  // CSS controls the compact feedback view, so rotation/resize also works
+  // after submission. Keep the action row visible and release the keyboard.
+  const body = $('quizPanel').querySelector('.game-question-body');
+  body.classList.add('is-answered');
+  if (mobileGame.matches) body.scrollTop = 0;
+  $('nextAnswer').focus({ preventScroll: true });
+  syncGameViewport();
 }
 
 function showSummary() {
@@ -350,7 +377,7 @@ function showSummary() {
     <h3 id="questionHeading" tabindex="-1">${esc(tr('summaryTitle'))}</h3>
     <p>${esc(tr(perfectish ? 'summaryGreat' : 'summaryKeep'))}</p>
     <div class="summary-stats"><div class="summary-stat"><strong>${s.correct}/${ROUND_LENGTH}</strong><span>${esc(tr('summaryCorrect'))}</span></div><div class="summary-stat"><strong>+${s.xp}</strong><span>${esc(tr('summaryEarned'))}</span></div><div class="summary-stat"><strong>${state.progress.level}</strong><span>${esc(tr('summaryLevel'))}</span></div></div>
-    <button class="primary-button" id="newRound" type="button">${esc(tr('playAgain'))}</button></div>`;
+    </div><div class="quiz-actions"><button class="primary-button" id="newRound" type="button">${esc(tr('playAgain'))}</button></div>`;
   $('newRound').addEventListener('click', () => { freshSession(); $('questionHeading')?.focus({ preventScroll: true }); });
   $('questionHeading').focus({ preventScroll: true });
   if(perfectish) celebrate();
